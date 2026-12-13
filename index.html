@@ -16,6 +16,7 @@ button,select,input,textarea{font:inherit;color:var(--tx)}
 input,select,textarea{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:6px 10px;width:100%}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--blb);border-color:var(--ac)}
 textarea{resize:vertical;min-height:70px}
+.note-cell{min-width:0;min-height:2.5em;padding:4px 6px;resize:vertical;overflow-wrap:anywhere;word-break:break-word}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:12px}
 .st{padding:12px 14px}.st b{display:block;font-size:24px;line-height:1.2}.st span{color:var(--mu);font-size:12px}
 .bar{height:8px;background:var(--bd);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gn);border-radius:99px;transition:width .3s}
@@ -112,7 +113,7 @@ function dash(){
 const sel=(f,v)=>`<select class="s${v}" data-ch="${f}">${PL.map((l,i)=>`<option value="${i}"${i===v?" selected":""}>${l}</option>`).join("")}</select>`;
 const BC=[["n","Notes",c=>sel("n",c.n)],["nd","Notes Done",c=>`<input type="checkbox" data-ch="nd"${c.nd?" checked":""}>`],["t","Theory",c=>sel("t",c.t)],["e","Exercises",c=>sel("e",c.e)],["ed","Exercises Done",c=>`<input type="checkbox" data-ch="ed"${c.ed?" checked":""}>`],["r","Revision",c=>sel("r",c.r)],["st","Status",c=>`<select class="s${c.st}" data-ch="st">${SL.map((l,k)=>`<option value="${k}"${k===c.st?" selected":""}>${l}</option>`).join("")}</select>`]];
 const CK=["nd","ed"];const vis=s=>BC.filter(b=>!s.hidden.includes(b[0]));
-function xcell(k,c){const v=c.x[k.id];if(k.type==="checkbox")return`<input type="checkbox" data-x="${k.id}"${v?" checked":""}>`;if(k.type==="progress")return`<select class="s${v|0}" data-x="${k.id}">${PL.map((l,i)=>`<option value="${i}"${i===(v|0)?" selected":""}>${l}</option>`).join("")}</select>`;return`<input type="text" data-x="${k.id}" value="${esc(v||"")}" style="min-width:120px">`}
+function xcell(k,c){const v=c.x[k.id];if(k.type==="checkbox")return`<input type="checkbox" data-x="${k.id}"${v?" checked":""}>`;if(k.type==="progress")return`<select class="s${v|0}" data-x="${k.id}">${PL.map((l,i)=>`<option value="${i}"${i===(v|0)?" selected":""}>${l}</option>`).join("")}</select>`;return`<textarea class="note-cell" data-x="${k.id}" rows="2">${esc(v||"")}</textarea>`}
 const thead=s=>"<tr><th>Chapter</th>"+vis(s).map(b=>`<th${CK.includes(b[0])?' class="cc"':""}>${b[1]}</th>`).join("")+s.cols.map(k=>`<th${k.type==="checkbox"?' class="cc"':""}>${esc(k.name)}</th>`).join("")+"<th>Actions</th></tr>";
 function row(s,c,i,n){return`<tr data-s data-c="${c.id}"><td><button class="lnk" data-a="open">${esc(c.name)}</button>${due(c)?'<span class="bd bw">revision due</span>':""}${c.desc?`<div style="color:var(--mu);font-size:12px">${esc(c.desc)}</div>`:""}</td>${vis(s).map(b=>`<td${CK.includes(b[0])?' class="cc"':""}>`+b[2](c)+"</td>").join("")}${s.cols.map(k=>`<td${k.type==="checkbox"?' class="cc"':""}>`+xcell(k,c)+"</td>").join("")}
 <td class="ac"><button class="ic" data-a="open" title="Edit">✎</button><button class="ic" data-a="delC" title="Delete">🗑</button></td></tr>`}
@@ -187,7 +188,7 @@ document.addEventListener("click",e=>{
 document.addEventListener("change",e=>{
  const t=e.target,f=t.dataset.ch,x=t.dataset.x;if((!f&&!x)||t.closest("#mo"))return;
  const tr=t.closest("tr"),s=fS(t.closest("[data-sid]").dataset.sid),c=fC(s,tr.dataset.c);
- if(x){c.x[x]=t.type==="checkbox"?t.checked:t.type==="text"?t.value:+t.value;save();render();return}
+ if(x){c.x[x]=t.type==="checkbox"?t.checked:t.type==="text"||t.tagName==="TEXTAREA"?t.value:+t.value;save();render();return}
  if(t.type==="checkbox"){c[f]=t.checked;const p=f[0];c[p]=t.checked?2:(c[p]===2?1:c[p])}
  else{c[f]=+t.value;if(f!=="st"){c[f+"d"]=c[f]===2}}
  save();render()});
