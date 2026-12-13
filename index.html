@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exam Study Tracker</title>
+<style>
+:root{--bg:#faf8f5;--card:#fff;--tx:#2b2d31;--mu:#80848c;--bd:#e5e2dc;--ac:#3b6fd4;--rd:#c8503f;--rdb:#fbeae7;--bl:#3b6fd4;--blb:#e8eefb;--gn:#2f8f5b;--gnb:#e6f4ec;--am:#b7791f;--amb:#fcf3df;--sh:0 1px 2px rgba(0,0,0,.05)}
+[data-theme=dark]{--bg:#17181b;--card:#202226;--tx:#e8e8ea;--mu:#9a9ea6;--bd:#33363c;--ac:#6f9bf0;--rd:#ef7f6e;--rdb:#3a2523;--bl:#7aa3f5;--blb:#232c40;--gn:#5cc48a;--gnb:#1f3328;--am:#e0b04f;--amb:#3a3220;--sh:none}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.w{max-width:1180px;margin:0 auto;padding:20px 16px 60px}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+h1{font-size:20px;margin:0;flex:1;letter-spacing:-.2px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;box-shadow:var(--sh)}
+button,select,input,textarea{font:inherit;color:var(--tx)}
+.btn{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:6px 12px;cursor:pointer;transition:.15s}
+.btn:hover{border-color:var(--ac);color:var(--ac)}.btn.p{background:var(--ac);border-color:var(--ac);color:#fff}.btn.p:hover{opacity:.9;color:#fff}.btn.d:hover{border-color:var(--rd);color:var(--rd)}
+.ic{background:none;border:0;cursor:pointer;padding:3px 6px;border-radius:6px;color:var(--mu)}.ic:hover{background:var(--bd);color:var(--tx)}
+input,select,textarea{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:6px 10px;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--blb);border-color:var(--ac)}
+textarea{resize:vertical;min-height:70px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:12px}
+.st{padding:12px 14px}.st b{display:block;font-size:24px;line-height:1.2}.st span{color:var(--mu);font-size:12px}
+.bar{height:8px;background:var(--bd);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gn);border-radius:99px;transition:width .3s}
+.dash{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:16px}.dash>div{padding:14px}
+.dash h3,.att h3{margin:0 0 8px;font-size:13px;color:var(--mu);font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.sp{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px}.sp span:first-child{width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sp .bar{flex:1}.sp em{width:38px;text-align:right;font-style:normal;color:var(--mu)}
+.att div{font-size:13px;padding:3px 0;border-bottom:1px solid var(--bd)}.att div:last-child{border:0}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.tools input{flex:1;min-width:200px}.tools select{width:auto}
+.sub{margin-bottom:14px;overflow:hidden}
+.sh{cursor:pointer;display:flex;align-items:center;gap:10px;padding:12px 14px;flex-wrap:wrap}
+.sh .t{font-weight:650;font-size:16px;cursor:pointer;display:flex;align-items:center;gap:8px}
+.sh .m{color:var(--mu);font-size:12.5px}.sh .pg{display:flex;align-items:center;gap:8px;margin-left:auto;min-width:150px}.sh .pg .bar{flex:1}
+.tw{overflow-x:auto;border-top:1px solid var(--bd)}table{width:100%;border-collapse:collapse;min-width:880px}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--mu);text-align:left;padding:8px 10px;font-weight:600;background:var(--bg)}
+td{padding:7px 10px;border-top:1px solid var(--bd);vertical-align:middle}tr:hover td{background:var(--bg)}
+td select{padding:3px 6px;font-size:13px}td input[type=checkbox]{width:16px;height:16px;accent-color:var(--gn)}
+tr[data-c]{cursor:grab}tr[data-c] input[type=text]{cursor:text}tr.dg{opacity:.4}tr.ot td{box-shadow:inset 0 2px var(--ac)}tr.ob td{box-shadow:inset 0 -2px var(--ac)}
+.cc{text-align:center}.lnk{background:none;border:0;padding:0;cursor:pointer;text-align:left;font-weight:550}.lnk:hover{color:var(--ac)}
+.bd{display:inline-block;border-radius:99px;padding:1px 8px;font-size:11.5px;margin-left:4px;white-space:nowrap}
+.b0{background:var(--rdb);color:var(--rd)}.b1{background:var(--blb);color:var(--bl)}.b2{background:var(--gnb);color:var(--gn)}.bw{background:var(--amb);color:var(--am)}
+select.s0{background:var(--rdb);color:var(--rd)}select.s1{background:var(--blb);color:var(--bl)}select.s2{background:var(--gnb);color:var(--gn)}
+.ac{white-space:nowrap}.empty{padding:20px;text-align:center;color:var(--mu)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:flex-start;justify-content:center;padding:6vh 12px;overflow:auto;z-index:9}
+.md{width:100%;max-width:560px;padding:20px;animation:pop .15s}.md h2{margin:0 0 14px;font-size:17px}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}}
+.fl{display:block;margin:10px 0 4px;font-size:12.5px;color:var(--mu);font-weight:550}.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ck{display:flex;align-items:center;gap:8px;margin:4px 0}.ck input{width:auto}
+.ft{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+#sv{font-size:12.5px;color:var(--gn)}#sv.er{color:var(--rd)}
+#warn{display:none;background:var(--amb);color:var(--am);padding:8px 12px;border-radius:8px;margin-bottom:12px}
+.tabs{display:flex;gap:6px;margin-bottom:16px}.tabs .btn.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.swc{max-width:460px;margin:20px auto 0;padding:32px 20px;text-align:center}
+.sws2{max-width:460px;margin:12px auto 0}.sws2 .stats{margin-bottom:12px}
+.hist{max-width:460px;margin:0 auto;padding:14px}.hist h3{margin:0 0 8px;font-size:13px;color:var(--mu);font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.hr{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--bd);font-size:13px}.hr:last-child{border:0}
+.hr .dn{width:110px;white-space:nowrap}.hr .bar{flex:1}.hr .hv{width:62px;text-align:right;font-variant-numeric:tabular-nums}
+#swt{font-size:clamp(44px,15vw,72px);font-weight:650;letter-spacing:-1px;font-variant-numeric:tabular-nums;line-height:1.1}
+#sws{color:var(--mu);font-size:13px;margin:6px 0 24px}#sws.run{color:var(--gn)}
+.swr{display:flex;gap:10px;justify-content:center}.swr .btn{font-size:16px;padding:10px 26px;min-width:120px}
+.btn.pa{background:var(--am);border-color:var(--am);color:#fff}.btn.pa:hover{opacity:.9;color:#fff}
+@media(max-width:760px){.dash{grid-template-columns:1fr}.sh .pg{margin-left:0;width:100%}}
+#sharedEmail{width:190px}
+#sharedState{font-size:12px}
+</style></head><body><div class="w">
+<header><h1> Exam Study Tracker</h1><span id="sv"></span>
+<span id="sharedState">Connecting to shared tracker…</span><input id="sharedEmail" type="email" autocomplete="email" placeholder="Editor email"><button class="btn" id="sharedLogin">Email sign-in</button><button class="btn" id="sharedLogout" hidden>Sign out</button><button class="btn" id="sharedReload" hidden>Reload shared</button>
+<button class="btn" data-a="theme"> Theme</button><button class="btn" data-a="export">Export</button><button class="btn" data-a="import">Import</button><button class="btn d" data-a="reset">Reset</button><input type="file" id="fi" accept=".json,application/json" hidden></header>
+<div class="tabs"><button class="btn on" data-tab="T"> Tracker</button><button class="btn" data-tab="S"> Stopwatch</button></div>
+<div id="pgT"><div id="warn">⚠ Browser storage is unavailable here, so changes are NOT persisted. Use Export regularly.</div>
+<div class="stats" id="stats"></div>
+<div class="dash"><div class="card"><h3>Overall progress</h3><div class="bar" style="height:14px"><i id="ob"></i></div><div id="sps" style="margin-top:10px"></div></div></div>
+<div class="tools"><input id="q" type="search" placeholder="Search subjects or chapters…"><select id="f"><option value="all">All Chapters</option><option value="0">Not Started</option><option value="1">In Progress</option><option value="2">Completed</option><option value="nn">Notes Not Completed</option><option value="ne">Exercises Not Completed</option><option value="rp">Revision Pending</option></select><button class="btn p" data-a="addS">+ Add Subject</button></div>
+<div id="subs"></div></div>
+<div id="pgS" hidden><div class="card swc"><div id="swt">00:00:00</div><div id="sws">Klaar om te starten</div>
+<div class="swr"><button class="btn p" id="swgo">Start</button><button class="btn d" id="swreset">Reset</button></div></div>
+<div class="sws2"><div class="stats"><div class="card st"><b id="swd">0u 00m</b><span>Vandaag</span></div><div class="card st"><b id="sww">0u 00m</b><span>Deze week</span></div></div></div>
+<div class="card hist"><h3>Per dag</h3><div id="swh"></div></div></div>
+</div><div id="mo"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+"use strict";
+const SUPABASE_URL="https://wrvpnqgraxnpcoepyrah.supabase.co",SUPABASE_PUBLIC_KEY="sb_publishable_B7xjK1ninbE0Ef0_g5eV6w_EWEYfhxI";
+const KEY="examTracker.v1",TK="examTracker.theme",PL=["Not started","In progress","Done"],SL=["🔴 NOT STARTED","🔵 IN PROGRESS","🟢 COMPLETED"];
+const SEED={"JAVA":["Herhaling","Generics","Documenteren","Annotations","Reflection","Lambda's","Streams","Testing","Logging","Persistentie","XML","JSON","Datastructuur en Algoritme – Deel 1","Datastructuur en Algoritme – Deel 2","Threads","Concurrency","Integratie"],"C#":["C# Fundamentals","N-Layer Architecture","Validatie","Entity Framework – Deel 1","Entity Framework – Deel 2","ASP.NET MVC"],"CS SCRIPTING":["Scripting Fundamentals","Loops","Best Practices","Functies Tellen","Parameter Substitution","Regex"],"CS THEORY":["Booten","I/O Beheer","Bestandsbeheer","Geheugenbeheer","Processen","Interprocess communicatie"],"SOFTWARE ENGINEERING":["Software Processen","Behoeften: User Stories","Domain Model","Ontwerp","SOLID","Gang Of Four Patterns","Architecture","Dependency Injection"]};
+const $=s=>document.querySelector(s),uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const mkC=(n,o={})=>Object.assign({id:uid(),name:n,desc:"",prio:false,n:0,nd:false,t:0,td:false,e:0,ed:false,r:0,rd:false,st:0,x:{},notes:"",concepts:"",unclear:"",questions:"",last:"",next:""},o);
+const mkS=(n,cs=[])=>({id:uid(),name:n,exam:"",collapsed:false,cols:[],hidden:[],chapters:cs.map(c=>mkC(c))});
+const ST={"JAVA":"00011001000011000","C#":"011000"},GP="11111000010010000";
+const seed=()=>({subjects:Object.entries(SEED).map(([n,c])=>{const s=mkS(n,c);(ST[n]||"").split("").forEach((d,i)=>{s.chapters[i].st=+d});if(n==="JAVA"){const k={id:uid(),name:"GroeiProject",type:"checkbox"};s.cols.push(k);s.chapters.forEach((c,i)=>{c.x[k.id]=GP[i]==="1"})}return s})});
+function valid(d){return d&&Array.isArray(d.subjects)&&d.subjects.every(s=>s&&typeof s.name==="string"&&Array.isArray(s.chapters)&&s.chapters.every(c=>c&&typeof c.name==="string"))}
+const okCols=a=>Array.isArray(a)?a.filter(c=>c&&c.id&&typeof c.name==="string"&&["text","checkbox","progress"].includes(c.type)).map(c=>({id:c.id,name:c.name,type:c.type})):[];
+function norm(d){const gc=okCols(d.cols),gh=Array.isArray(d.hidden)?d.hidden:[];return{subjects:d.subjects.map(s=>({id:s.id||uid(),name:s.name,exam:s.exam||"",collapsed:!!s.collapsed,cols:Array.isArray(s.cols)?okCols(s.cols):gc.map(c=>({...c})),hidden:Array.isArray(s.hidden)?s.hidden:[...gh],chapters:s.chapters.map(c=>mkC(c.name,Object.assign({},c,{id:c.id||uid(),x:(c.x&&typeof c.x==="object")?c.x:{}})))}))}}
+let S,noStore=false;
+try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);if(valid(d))S=norm(d)}}catch(e){noStore=true}
+if(!S)S=seed();
+let theme="light";try{theme=localStorage.getItem(TK)||"light"}catch(e){}
+document.documentElement.dataset.theme=theme;if(noStore)$("#warn").style.display="block";
+function save(){const sv=$("#sv");try{localStorage.setItem(KEY,JSON.stringify(S));sv.className="";sv.textContent="✓ Saved "+new Date().toLocaleTimeString()}catch(e){sv.className="er";sv.textContent="⚠ Not saved (storage unavailable)";$("#warn").style.display="block"}}
+const fS=id=>S.subjects.find(s=>s.id===id),fC=(s,id)=>s.chapters.find(c=>c.id===id);
+const pct=s=>s.chapters.length?Math.round(s.chapters.filter(c=>c.st===2).length/s.chapters.length*100):0;
+const days=s=>s.exam?Math.round((new Date(s.exam+"T00:00")-new Date(today()+"T00:00"))/864e5):null;
+const due=c=>c.next&&c.next<=today()&&c.st!==2||(c.next&&c.next<=today()&&!c.rd);
+function match(c,s,q,f){
+ if(q&&!(c.name.toLowerCase().includes(q)||s.name.toLowerCase().includes(q)))return false;
+ switch(f){case"0":case"1":case"2":return c.st===+f;case"nn":return!c.nd;case"ne":return!c.ed;case"rp":return!c.rd}return true}
+function dash(){
+ const all=S.subjects.flatMap(s=>s.chapters.map(c=>({s,c}))),T=all.length,cnt=k=>all.filter(x=>x.c.st===k).length,p=T?Math.round(cnt(2)/T*100):0;
+ $("#stats").innerHTML=[["Total Subjects",S.subjects.length],["Total Chapters",T],["Completed",cnt(2)],["In Progress",cnt(1)],["Not Started",cnt(0)],["Completion",p+"%"]].map(([l,v])=>`<div class="card st"><b>${v}</b><span>${l}</span></div>`).join("");
+ $("#ob").style.width=p+"%";
+ $("#sps").innerHTML=S.subjects.map(s=>`<div class="sp"><span>${esc(s.name)}</span><div class="bar"><i style="width:${pct(s)}%"></i></div><em>${pct(s)}%</em></div>`).join("")||'<div class="empty">No subjects yet</div>';
+}
+const sel=(f,v)=>`<select class="s${v}" data-ch="${f}">${PL.map((l,i)=>`<option value="${i}"${i===v?" selected":""}>${l}</option>`).join("")}</select>`;
+const BC=[["n","Notes",c=>sel("n",c.n)],["nd","Notes Done",c=>`<input type="checkbox" data-ch="nd"${c.nd?" checked":""}>`],["t","Theory",c=>sel("t",c.t)],["e","Exercises",c=>sel("e",c.e)],["ed","Exercises Done",c=>`<input type="checkbox" data-ch="ed"${c.ed?" checked":""}>`],["r","Revision",c=>sel("r",c.r)],["st","Status",c=>`<select class="s${c.st}" data-ch="st">${SL.map((l,k)=>`<option value="${k}"${k===c.st?" selected":""}>${l}</option>`).join("")}</select>`]];
+const CK=["nd","ed"];const vis=s=>BC.filter(b=>!s.hidden.includes(b[0]));
+function xcell(k,c){const v=c.x[k.id];if(k.type==="checkbox")return`<input type="checkbox" data-x="${k.id}"${v?" checked":""}>`;if(k.type==="progress")return`<select class="s${v|0}" data-x="${k.id}">${PL.map((l,i)=>`<option value="${i}"${i===(v|0)?" selected":""}>${l}</option>`).join("")}</select>`;return`<input type="text" data-x="${k.id}" value="${esc(v||"")}" style="min-width:120px">`}
+const thead=s=>"<tr><th>Chapter</th>"+vis(s).map(b=>`<th${CK.includes(b[0])?' class="cc"':""}>${b[1]}</th>`).join("")+s.cols.map(k=>`<th${k.type==="checkbox"?' class="cc"':""}>${esc(k.name)}</th>`).join("")+"<th>Actions</th></tr>";
+function row(s,c,i,n){return`<tr data-s data-c="${c.id}"><td><button class="lnk" data-a="open">${esc(c.name)}</button>${due(c)?'<span class="bd bw">revision due</span>':""}${c.desc?`<div style="color:var(--mu);font-size:12px">${esc(c.desc)}</div>`:""}</td>${vis(s).map(b=>`<td${CK.includes(b[0])?' class="cc"':""}>`+b[2](c)+"</td>").join("")}${s.cols.map(k=>`<td${k.type==="checkbox"?' class="cc"':""}>`+xcell(k,c)+"</td>").join("")}
+<td class="ac"><button class="ic" data-a="open" title="Edit">✎</button><button class="ic" data-a="delC" title="Delete">🗑</button></td></tr>`}
+let curS=null;function colMgr(s){curS=s;modal(`<h2>Columns · ${esc(s.name)}</h2><p style="color:var(--mu);margin:0">These columns apply only to this subject.</p><label class="fl">Built-in columns (show / hide)</label>${BC.map(([k,l])=>`<label class="ck"><input type="checkbox" data-hc="${k}"${s.hidden.includes(k)?"":" checked"}> ${l}</label>`).join("")}
+<label class="fl">Custom columns</label>${s.cols.length?s.cols.map(k=>`<div class="ck" style="justify-content:space-between"><span>${esc(k.name)} <span class="bd b1">${k.type}</span></span><button class="btn d" data-a="delCol" data-id="${k.id}">Delete</button></div>`).join(""):'<div style="color:var(--mu)">None yet</div>'}
+<label class="fl">Add a column</label><div class="g2"><input type="text" id="cn" placeholder="Column name"><select id="ct"><option value="text">Text</option><option value="checkbox">Checkbox</option><option value="progress">Progress (3 states)</option></select></div>
+<div class="ft"><button class="btn" data-a="addCol">+ Add column</button><button class="btn p" data-a="x">Done</button></div>`);
+const m=$("#mo");m.onchange=e=>{const k=e.target.dataset.hc;if(!k)return;s.hidden=s.hidden.filter(h=>h!==k);if(!e.target.checked)s.hidden.push(k);save()};}
+function render(){
+ const y=scrollY,q=$("#q").value.trim().toLowerCase(),f=$("#f").value,filt=q||f!=="all";dash();
+ let h="";
+ for(const s of S.subjects){
+  const cs=s.chapters.filter(c=>match(c,s,q,f));if(filt&&!cs.length)continue;
+  const d=days(s),ex=s.exam?`<span class="bd ${d!==null&&d<0?"b2":d<=14?"b0":d<=30?"bw":"b1"}">📅 ${d<0?"exam passed":d===0?"exam today":d+" day"+(d===1?"":"s")+" left"}</span>`:"";
+  h+=`<section class="card sub" data-sid="${s.id}"><div class="sh" data-a="tog"><span class="t" data-a="tog">${s.collapsed&&!filt?"▸":"▾"} ${esc(s.name)}</span><span class="m">${s.chapters.length} chapter${s.chapters.length===1?"":"s"}</span>${ex}
+  <div class="pg"><div class="bar"><i style="width:${pct(s)}%"></i></div><b>${pct(s)}%</b></div>
+  <button class="btn" data-a="addC">+ Add Chapter</button><button class="btn" data-a="cols">⊞ Columns</button><button class="ic" data-a="editS" title="Edit subject">✎</button><button class="ic" data-a="delS" title="Delete subject">🗑</button></div>`;
+  if(!s.collapsed||filt)h+=cs.length?`<div class="tw"><table><thead>${thead(s)}</thead><tbody>${cs.map(c=>row(s,c,s.chapters.indexOf(c),s.chapters.length)).join("")}</tbody></table></div>`:'<div class="empty">No chapters yet. Click “+ Add Chapter”.</div>';
+  h+="</section>";
+ }
+ $("#subs").innerHTML=h||`<div class="card empty">${filt?"No chapters match your search/filter.":"No subjects yet. Click “+ Add Subject”."}</div>`;
+ scrollTo(0,y);
+}
+/* modals */
+function modal(html,onClose){const m=$("#mo");m.innerHTML=`<div class="ov"><div class="card md">${html}</div></div>`;m._c=onClose;const i=m.querySelector("input[type=text]");if(i)i.focus();}
+function close(){const m=$("#mo"),c=m._c;m.innerHTML="";m._c=null;render();if(c)c()}
+$("#mo").addEventListener("mousedown",e=>{if(e.target.classList.contains("ov"))close()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#mo").innerHTML)close();if(e.key==="Enter"&&e.target.matches("#mo input[type=text],#mo input[type=date]")){const b=$("#mo [data-a=ok]")||$("#mo [data-a=addCol]");if(b)b.click()}});
+function confirmBox(msg,fn){modal(`<h2>Please confirm</h2><p>${esc(msg)}</p><div class="ft"><button class="btn" data-a="x">Cancel</button><button class="btn p" data-a="ok" style="background:var(--rd);border-color:var(--rd)">Confirm</button></div>`);$("#mo")._ok=fn}
+function subjForm(s){modal(`<h2>${s?"Edit":"Add"} subject</h2><label class="fl">Subject name</label><input type="text" id="mn" value="${esc(s?.name||"")}"><label class="fl">Exam date (optional)</label><input type="date" id="md" value="${s?.exam||""}"><div class="ft"><button class="btn" data-a="x">Cancel</button><button class="btn p" data-a="ok">${s?"Save":"Create subject"}</button></div>`);
+ $("#mo")._ok=()=>{const n=$("#mn").value.trim();if(!n){$("#mn").focus();return false}if(s){s.name=n;s.exam=$("#md").value}else S.subjects.push(Object.assign(mkS(n),{exam:$("#md").value}));save();}}
+function chapForm(s){modal(`<h2>Add chapter to ${esc(s.name)}</h2><label class="fl">Chapter name</label><input type="text" id="mn"><label class="fl">Description (optional)</label><input type="text" id="md"><div class="ft"><button class="btn" data-a="x">Cancel</button><button class="btn p" data-a="ok">Create chapter</button></div>`);
+ $("#mo")._ok=()=>{const n=$("#mn").value.trim();if(!n){$("#mn").focus();return false}s.chapters.push(mkC(n,{desc:$("#md").value.trim()}));s.collapsed=false;save();}}
+function detail(s,c){
+ const ck=(f,l)=>`<label class="ck"><input type="checkbox" data-f="${f}"${c[f]?" checked":""}> ${l}</label>`,ta=(f,l)=>`<label class="fl">${l}</label><textarea data-f="${f}">${esc(c[f])}</textarea>`;
+ modal(`<h2>Chapter details <span style="font-size:12px;color:var(--mu);font-weight:400;float:right" id="ms">auto-saves</span></h2>
+ <label class="fl">Chapter name</label><input type="text" data-f="name" value="${esc(c.name)}"><label class="fl">Description</label><input type="text" data-f="desc" value="${esc(c.desc)}">
+ <div><div><label class="fl">Subject</label><select id="msub">${S.subjects.map(x=>`<option value="${x.id}"${x===s?" selected":""}>${esc(x.name)}</option>`).join("")}</select></div>
+ </div>
+ <label class="fl">Study progress</label><div class="g2"><div>${ck("nd","Notes completed")}${ck("td","Theory completed")}</div><div>${ck("ed","Exercises completed")}${ck("rd","Revision completed")}</div></div>
+ <label class="fl">Overall chapter status</label><select data-f="st">${SL.map((l,k)=>`<option value="${k}"${k===c.st?" selected":""}>${l}</option>`).join("")}</select>
+ ${ta("notes","Personal notes")}${ta("concepts","Important concepts")}${ta("unclear","Topics I don't understand yet")}${ta("questions","Questions to revisit")}
+ <div class="g2"><div><label class="fl">Last studied</label><input type="date" data-f="last" value="${c.last}"></div><div><label class="fl">Next revision</label><input type="date" data-f="next" value="${c.next}"></div></div>
+ <div class="ft"><button class="btn p" data-a="x">Done</button></div>`);
+ const m=$("#mo");
+ const upd=e=>{const t=e.target,f=t.dataset.f;if(!f)return;let v=t.type==="checkbox"?t.checked:t.value;
+  if(f==="st")v=+v;if(f==="name"&&!v.trim())return;c[f]=v;
+  if(["nd","td","ed","rd"].includes(f)){const p=f[0];c[p]=v?2:(c[p]===2?1:c[p])}save()};
+ m.oninput=upd;m.onchange=e=>{if(e.target.id==="msub"){const ns=fS(e.target.value);if(ns&&ns!==s){s.chapters=s.chapters.filter(x=>x!==c);ns.chapters.push(c);s=ns;save()}return}upd(e)};
+ m._c=()=>{m.oninput=m.onchange=null};
+}
+/* actions */
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,sec=b.closest("[data-sid]"),s=sec&&fS(sec.dataset.sid),tr=b.closest("tr"),c=s&&tr&&fC(s,tr.dataset.c);
+ switch(a){
+  case"theme":theme=theme==="dark"?"light":"dark";document.documentElement.dataset.theme=theme;try{localStorage.setItem(TK,theme)}catch(_){}break;
+  case"cols":colMgr(s);break;
+  case"addCol":{const n=$("#cn").value.trim();if(!n){$("#cn").focus();break}curS.cols.push({id:uid(),name:n,type:$("#ct").value});save();colMgr(curS);break}
+  case"delCol":{const cs=curS,k=cs.cols.find(x=>x.id===b.dataset.id);confirmBox(`Delete column “${k.name}” from ${cs.name} and all data entered in it?`,()=>{cs.cols=cs.cols.filter(x=>x!==k);cs.chapters.forEach(c=>{delete c.x[k.id]});save();setTimeout(()=>colMgr(cs),0)});break}
+  case"addS":subjForm();break;case"editS":subjForm(s);break;case"addC":chapForm(s);break;
+  case"tog":s.collapsed=!s.collapsed;save();render();break;
+  case"delS":confirmBox(`Delete subject “${s.name}” and all ${s.chapters.length} of its chapters? This cannot be undone.`,()=>{S.subjects=S.subjects.filter(x=>x!==s);save()});break;
+  case"delC":confirmBox(`Delete chapter “${c.name}”?`,()=>{s.chapters=s.chapters.filter(x=>x!==c);save()});break;
+  case"open":detail(s,c);break;
+  case"reset":confirmBox("Reset ALL data to the original subjects and chapters? Everything you entered will be lost. Consider exporting a backup first.",()=>{S=seed();save()});break;
+  case"export":{const bl=new Blob([JSON.stringify({app:"exam-study-tracker",version:1,exported:new Date().toISOString(),subjects:S.subjects},null,2)],{type:"application/json"}),u=URL.createObjectURL(bl),l=document.createElement("a");l.href=u;l.download="exam-tracker-backup-"+today()+".json";document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),500);break}
+  case"import":$("#fi").click();break;
+  case"x":close();break;
+  case"ok":{const m=$("#mo"),fn=m._ok;if(fn&&fn()===false)break;m._ok=null;close();break}
+ }
+});
+document.addEventListener("change",e=>{
+ const t=e.target,f=t.dataset.ch,x=t.dataset.x;if((!f&&!x)||t.closest("#mo"))return;
+ const tr=t.closest("tr"),s=fS(t.closest("[data-sid]").dataset.sid),c=fC(s,tr.dataset.c);
+ if(x){c.x[x]=t.type==="checkbox"?t.checked:t.type==="text"?t.value:+t.value;save();render();return}
+ if(t.type==="checkbox"){c[f]=t.checked;const p=f[0];c[p]=t.checked?2:(c[p]===2?1:c[p])}
+ else{c[f]=+t.value;if(f!=="st"){c[f+"d"]=c[f]===2}}
+ save();render()});
+$("#q").addEventListener("input",render);$("#f").addEventListener("change",render);
+$("#fi").addEventListener("change",e=>{
+ const file=e.target.files[0];e.target.value="";if(!file)return;const r=new FileReader();
+ r.onload=()=>{let d;try{d=JSON.parse(r.result)}catch(_){return modal('<h2>Import failed</h2><p>This file is not valid JSON.</p><div class="ft"><button class="btn p" data-a="x">OK</button></div>')}
+  if(!valid(d))return modal('<h2>Import failed</h2><p>The file does not look like a backup from this app (missing subjects or chapters). Nothing was changed.</p><div class="ft"><button class="btn p" data-a="x">OK</button></div>');
+  const n=d.subjects.reduce((a,s)=>a+s.chapters.length,0);
+  confirmBox(`Replace all current data with this backup (${d.subjects.length} subjects, ${n} chapters)?`,()=>{S=norm(d);save()})};
+ r.onerror=()=>modal('<h2>Import failed</h2><p>Could not read the file.</p><div class="ft"><button class="btn p" data-a="x">OK</button></div>');r.readAsText(file)});
+/* drag & drop reordering (whole row) */
+let drag=null;
+const clr=()=>document.querySelectorAll("tr.ot,tr.ob,tr.dg").forEach(r=>r.classList.remove("ot","ob","dg"));
+const rowOf=e=>e.target.closest&&e.target.closest("tr[data-c]");
+document.addEventListener("mousedown",e=>{const r=rowOf(e);if(r)r.draggable=!e.target.closest("input[type=text],select,textarea")});
+document.addEventListener("dragstart",e=>{const r=rowOf(e);if(!r){return}drag={sid:r.closest("[data-sid]").dataset.sid,cid:r.dataset.c};e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",drag.cid);r.classList.add("dg")});
+document.addEventListener("dragover",e=>{if(!drag)return;const r=rowOf(e);if(!r||r.closest("[data-sid]").dataset.sid!==drag.sid)return;e.preventDefault();e.dataTransfer.dropEffect="move";document.querySelectorAll("tr.ot,tr.ob").forEach(x=>x.classList.remove("ot","ob"));if(r.dataset.c===drag.cid)return;const b=r.getBoundingClientRect();r.classList.add(e.clientY<b.top+b.height/2?"ot":"ob")});
+document.addEventListener("drop",e=>{if(!drag)return;const r=rowOf(e);if(!r||r.closest("[data-sid]").dataset.sid!==drag.sid)return;e.preventDefault();
+ const s=fS(drag.sid),c=fC(s,drag.cid),t=fC(s,r.dataset.c);if(!c||!t||c===t){clr();drag=null;return}
+ const below=e.clientY>=r.getBoundingClientRect().top+r.offsetHeight/2;s.chapters=s.chapters.filter(x=>x!==c);const i=s.chapters.indexOf(t);s.chapters.splice(below?i+1:i,0,c);drag=null;save();render()});
+document.addEventListener("dragend",()=>{clr();drag=null;document.querySelectorAll("tr[draggable=true]").forEach(r=>r.draggable=false)});
+let sharedClient=null,sharedUser=null,sharedRevision=0,sharedReady=false,sharedTimer=null,sharedSaving=false,sharedConflict=false,applyingRemote=false,hasSharedData=false;
+const sharedText=(text,error=false)=>{const el=$("#sharedState");el.textContent=text;el.className=error?"er":""};
+function updateSharedAuth(user){
+ sharedUser=user||null;
+ $("#sharedEmail").hidden=!!sharedUser;$("#sharedLogin").hidden=!!sharedUser;$("#sharedLogout").hidden=!sharedUser;
+ if(sharedUser)sharedText(hasSharedData?"Signed in · shared edits enabled":"Signed in · import your backup to start sharing");
+ else sharedText(hasSharedData?"Public shared view · sign in to edit":"Shared tracker is empty · sign in to import");
+}
+async function loadShared(){
+ const {data,error}=await sharedClient.from("shared_tracker").select("data,revision").eq("id",1).maybeSingle();
+ if(error)throw error;
+ if(data){if(!valid(data.data))throw new Error("Shared tracker data is invalid");hasSharedData=true;sharedRevision=data.revision;S=norm(data.data);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){sharedText("Shared data loaded; browser storage unavailable",true)}render()}
+ else{hasSharedData=false;sharedRevision=0}
+ updateSharedAuth(sharedUser);
+}
+function queueSharedSave(){
+ if(!sharedReady||!sharedUser||sharedConflict)return;
+ clearTimeout(sharedTimer);sharedTimer=setTimeout(saveShared,500);
+}
+async function saveShared(){
+ sharedTimer=null;
+ if(!sharedReady||!sharedUser||sharedConflict)return;
+ if(sharedSaving){queueSharedSave();return}
+ sharedSaving=true;sharedText("Saving shared changes…");
+ const snapshot=JSON.parse(JSON.stringify(S));
+ const {data,error}=await sharedClient.rpc("save_shared_tracker",{p_data:snapshot,p_expected_revision:sharedRevision});
+ sharedSaving=false;
+ if(error){sharedConflict=true;$("#sharedReload").hidden=false;sharedText("Shared save failed: "+error.message,true);return}
+ sharedRevision=Number(data);hasSharedData=true;sharedText("Shared changes saved");
+ if(JSON.stringify(snapshot)!==JSON.stringify(S))queueSharedSave();
+}
+const saveLocal=save;
+save=function(){saveLocal();if(!applyingRemote)queueSharedSave()};
+function requireSharedEditor(e){
+ if(sharedUser)return true;
+ e.preventDefault();e.stopImmediatePropagation();sharedText("Sign in with an allow-listed email to edit",true);$("#sharedEmail").focus();return false;
+}
+const writeActions=["addS","editS","addC","cols","addCol","delCol","tog","delS","delC","open","reset","import"];
+document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b&&writeActions.includes(b.dataset.a))requireSharedEditor(e)},true);
+document.addEventListener("change",e=>{if(e.target.dataset.ch||e.target.dataset.x||e.target.id==="msub")requireSharedEditor(e)},true);
+document.addEventListener("input",e=>{if(e.target.dataset.f)requireSharedEditor(e)},true);
+document.addEventListener("dragstart",e=>{if(e.target.closest("tr[data-c]"))requireSharedEditor(e)},true);
+$("#sharedLogin").addEventListener("click",async()=>{
+ if(!sharedClient){sharedText("Supabase is not configured",true);return}
+ const email=$("#sharedEmail").value.trim().toLowerCase();
+ if(!email){sharedText("Enter your allow-listed email first",true);$("#sharedEmail").focus();return}
+ const {error}=await sharedClient.auth.signInWithOtp({email,options:{emailRedirectTo:window.location.href}});
+ if(error){sharedText("Sign-in failed: "+error.message,true);return}
+ sharedText("Check your email for the sign-in link");
+});
+$("#sharedLogout").addEventListener("click",async()=>{
+ const {error}=await sharedClient.auth.signOut();
+ if(error){sharedText("Sign-out failed: "+error.message,true);return}
+ updateSharedAuth(null);
+});
+$("#sharedReload").addEventListener("click",async()=>{
+ if(!confirm("Discard local unsaved edits and reload the latest shared tracker?"))return;
+ sharedConflict=false;$("#sharedReload").hidden=true;
+ try{await loadShared();sharedText("Latest shared tracker loaded")}catch(e){sharedConflict=true;$("#sharedReload").hidden=false;sharedText("Could not reload shared tracker: "+e.message,true)}
+});
+async function startShared(){
+ if(!window.supabase||!window.supabase.createClient){sharedText("Supabase library did not load",true);return}
+ sharedClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLIC_KEY);
+ try{
+  await loadShared();sharedReady=true;
+  const {data,error}=await sharedClient.auth.getSession();if(error)throw error;
+  updateSharedAuth(data.session&&data.session.user);
+  sharedClient.auth.onAuthStateChange((_event,session)=>{updateSharedAuth(session&&session.user)});
+  sharedClient.channel("shared-tracker").on("postgres_changes",{event:"*",schema:"public",table:"shared_tracker",filter:"id=eq.1"},payload=>{
+   const row=payload.new;if(!row||!row.revision||row.revision<=sharedRevision)return;
+   if(!valid(row.data)){sharedText("Received invalid shared tracker data",true);return}
+   if(JSON.stringify(row.data)===JSON.stringify(S)){sharedRevision=row.revision;hasSharedData=true;return}
+   if(sharedTimer||sharedSaving){sharedConflict=true;$("#sharedReload").hidden=false;sharedText("Another editor changed the tracker. Reload before continuing.",true);return}
+   sharedRevision=row.revision;hasSharedData=true;S=norm(row.data);applyingRemote=true;save();applyingRemote=false;render();updateSharedAuth(sharedUser);
+  }).subscribe(status=>{if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")sharedText("Live updates unavailable; refresh to get the latest data",true)});
+ }catch(e){sharedReady=false;sharedText("Shared tracker setup error: "+e.message,true)}
+}
+save();render();startShared();
+/* stopwatch page */
+(()=>{
+ const WK="examTracker.watch",p2=n=>String(n).padStart(2,"0");
+ let acc=0,startAt=null,mark=null,log={},page="T";
+ try{const d=JSON.parse(localStorage.getItem(WK)||"null");if(d){acc=+d.acc||0;startAt=d.startAt||null;mark=d.mark||startAt;log=d.log&&typeof d.log==="object"?d.log:{}}}catch(_){}
+ const sv=()=>{try{localStorage.setItem(WK,JSON.stringify({acc,startAt,mark,log}))}catch(_){}};
+ const key=t=>{const d=new Date(t);return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())};
+ /* tel tijd tussen twee momenten bij de juiste dag(en), ook over middernacht heen */
+ function addSpan(a,b){while(a<b){const d=new Date(a),nx=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime(),e=Math.min(b,nx),k=key(a);log[k]=(log[k]||0)+(e-a);a=e}}
+ function commit(){if(!startAt)return false;const n=Date.now();if(n>mark){addSpan(mark,n);mark=n;return true}return false}
+ const el=()=>acc+(startAt?Date.now()-startAt:0);
+ const fmt=ms=>{const s=Math.floor(ms/1000);return p2(Math.floor(s/3600))+":"+p2(Math.floor(s/60)%60)+":"+p2(s%60)};
+ const hm=ms=>{const m=Math.floor(ms/60000);return Math.floor(m/60)+"u "+p2(m%60)+"m"};
+ const monday=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return key(d.getTime())};
+ function hist(){
+  const ks=Object.keys(log).filter(k=>log[k]>=1000).sort().reverse(),max=Math.max(1,...ks.map(k=>log[k])),mo=monday();
+  $("#swd").textContent=hm(log[key(Date.now())]||0);
+  $("#sww").textContent=hm(Object.keys(log).filter(k=>k>=mo).reduce((a,k)=>a+log[k],0));
+  $("#swh").innerHTML=ks.length?ks.slice(0,60).map(k=>{const [y,m,d]=k.split("-").map(Number);
+   const lb=new Date(y,m-1,d).toLocaleDateString("nl-BE",{weekday:"short",day:"numeric",month:"short"});
+   return `<div class="hr"><span class="dn">${esc(lb)}</span><div class="bar"><i style="width:${Math.round(log[k]/max*100)}%"></i></div><span class="hv">${hm(log[k])}</span><button class="ic" data-k="${k}" title="Verwijder deze dag">✕</button></div>`}).join(""):'<div class="empty">Nog niets bewaard. Start de stopwatch om te beginnen.</div>';
+ }
+ function draw(){
+  commit();sv();
+  const t=fmt(el()),run=!!startAt;
+  $("#swt").textContent=t;
+  document.title=run?"▶ "+t+" – Exam Study Tracker":"Exam Study Tracker";
+  $("#swgo").textContent=run?"Pauze":(acc>0?"Hervat":"Start");
+  $("#swgo").className="btn "+(run?"pa":"p");
+  $("#sws").textContent=run?"Aan het studeren…":(acc>0?"Gepauzeerd":"Klaar om te starten");
+  $("#sws").className=run?"run":"";
+  hist();
+ }
+ $("#swgo").onclick=()=>{if(startAt){commit();acc+=Date.now()-startAt;startAt=null;mark=null}else{startAt=Date.now();mark=startAt}sv();draw()};
+ $("#swreset").onclick=()=>{if(el()>0&&!confirm("Sessie terug op nul zetten? Je dagtotalen blijven bewaard."))return;commit();acc=0;startAt=null;mark=null;sv();draw()};
+ $("#swh").onclick=e=>{const b=e.target.closest("[data-k]");if(!b)return;const k=b.dataset.k;if(!confirm("Studietijd van "+k+" verwijderen?"))return;delete log[k];sv();draw()};
+ document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{
+  page=b.dataset.tab;$("#pgT").hidden=page!=="T";$("#pgS").hidden=page!=="S";
+  document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("on",x===b));
+ });
+ document.addEventListener("keydown",e=>{if(page==="S"&&e.code==="Space"&&e.target===document.body){e.preventDefault();$("#swgo").click()}});
+ draw();setInterval(draw,500);
+})();
+</script></body></html>
