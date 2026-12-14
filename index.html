@@ -53,8 +53,15 @@ select.s0{background:var(--rdb);color:var(--rd)}select.s1{background:var(--blb);
 .hist{max-width:460px;margin:0 auto;padding:14px}.hist h3{margin:0 0 8px;font-size:13px;color:var(--mu);font-weight:600;text-transform:uppercase;letter-spacing:.4px}
 .hr{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--bd);font-size:13px}.hr:last-child{border:0}
 .hr .dn{width:110px;white-space:nowrap}.hr .bar{flex:1}.hr .hv{width:62px;text-align:right;font-variant-numeric:tabular-nums}
-.checklist{max-width:700px;margin:20px auto;padding:16px}
-.check-form{display:flex;gap:8px;margin-bottom:12px}#checkTitle{flex:1;min-width:0}.check-form input[type=number]{width:110px}.check-row{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--bd)}.check-row:last-child{border:0}.check-row input[type=checkbox]{width:16px;height:16px;flex:none;accent-color:var(--gn)}.check-title{flex:1;overflow-wrap:anywhere}.check-amount{color:var(--mu);white-space:nowrap}
+.checklist{max-width:700px;margin:20px auto;padding:18px}
+.checklist h2{margin:0 0 16px;font-size:18px}
+.check-form{display:flex;gap:8px;margin-bottom:16px}#checkTitle{flex:1;min-width:0}.check-form input[type=number]{width:110px}
+.check-row{display:flex;align-items:center;gap:12px;padding:11px 12px;margin:8px 0;border:1px solid var(--bd);border-radius:10px;background:var(--bg);transition:background .15s,border-color .15s}
+.check-row:hover{border-color:var(--ac)}.check-row input[type=checkbox]{width:18px;height:18px;flex:none;accent-color:var(--gn);cursor:pointer}
+.check-title{flex:1;overflow-wrap:anywhere;transition:color .15s}.check-row.done .check-title{color:var(--mu);text-decoration:line-through;text-decoration-thickness:1.5px}
+.check-amount{padding:3px 9px;border-radius:99px;background:var(--card);color:var(--mu);font-size:12px;white-space:nowrap}
+.check-row .ic{font-size:16px}.check-row .ic:hover{background:var(--rdb);color:var(--rd)}
+@media(max-width:520px){.checklist{padding:14px}.check-form{flex-wrap:wrap}.check-form input[type=text]{flex:1 1 100%}.check-form input[type=number]{flex:1;width:auto}.check-row{gap:8px;padding:10px}.check-amount{font-size:11px}}
 #swt{font-size:clamp(44px,15vw,72px);font-weight:650;letter-spacing:-1px;font-variant-numeric:tabular-nums;line-height:1.1}
 #sws{color:var(--mu);font-size:13px;margin:6px 0 24px}#sws.run{color:var(--gn)}
 .swr{display:flex;gap:10px;justify-content:center}.swr .btn{font-size:16px;padding:10px 26px;min-width:120px}
@@ -144,7 +151,7 @@ function render(){
  scrollTo(0,y);
 }
 function renderChecklist(){
- $("#checkItems").innerHTML=S.checklist.length?S.checklist.map(i=>`<div class="check-row" data-item="${esc(i.id)}"><input type="checkbox" data-checkitem${i.checked?" checked":""} aria-label="Mark ${esc(i.title)} complete"><span class="check-title">${esc(i.title)}</span><span class="check-amount">Amount: ${i.amount}</span><button class="ic" data-a="deleteItem" title="Remove item" aria-label="Remove ${esc(i.title)}">✕</button></div>`).join(""):'<div class="empty">Checklist is empty.</div>';
+ $("#checkItems").innerHTML=S.checklist.length?S.checklist.map(i=>`<div class="check-row${i.checked?" done":""}" data-item="${esc(i.id)}"><input type="checkbox" data-checkitem${i.checked?" checked":""} aria-label="Mark ${esc(i.title)} complete"><span class="check-title">${esc(i.title)}</span><span class="check-amount">Amount: ${i.amount}</span><button class="ic" data-a="deleteItem" title="Remove item" aria-label="Remove ${esc(i.title)}">✕</button></div>`).join(""):'<div class="empty">Checklist is empty.</div>';
 }
 /* modals */
 function modal(html,onClose){const m=$("#mo");m.innerHTML=`<div class="ov"><div class="card md">${html}</div></div>`;m._c=onClose;const i=m.querySelector("input[type=text]");if(i)i.focus();}
