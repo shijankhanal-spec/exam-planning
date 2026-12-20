@@ -54,6 +54,17 @@ select.s0{background:var(--rdb);color:var(--rd)}select.s1{background:var(--blb);
 .hr{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--bd);font-size:13px}.hr:last-child{border:0}
 .hr .dn{width:110px;white-space:nowrap}.hr .bar{flex:1}.hr .hv{width:62px;text-align:right;font-variant-numeric:tabular-nums}
 .planner{margin:0 0 16px}.planner-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px}.planner-head h2{margin:0;font-size:18px}.planner-nav{display:flex;align-items:center;gap:8px}.planner-range{color:var(--mu);font-size:13px;white-space:nowrap}
+.planner-tools{display:flex;align-items:center;gap:14px;margin:0 0 14px;padding:10px 12px;border:1px solid var(--bd);border-radius:7px;background:var(--card)}
+.planner-progress{flex:1;min-width:120px}.planner-progress-label{display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;font-size:12px}.planner-progress-label b{font-weight:600}.planner-progress-label span{color:var(--mu)}
+.planner-progress .bar{height:5px}.planner-filter{width:auto;min-width:140px;padding:6px 9px;font-size:12px}
+.planner-day-head .day-badge{display:inline-block;margin-left:6px;color:var(--ac);font-size:10px;font-weight:600}.planner-day-head .day-count{margin-left:4px;padding:1px 5px;border-radius:4px;background:var(--bg);font-size:10px;font-weight:500}
+.planner-empty{padding:8px 4px;color:var(--mu);font-size:11px}
+.planner-task .priority-btn{grid-column:3;grid-row:1;justify-self:center}
+.planner-task .ic[data-a=delPlan]{grid-column:4;grid-row:1}
+.planner-task.priority .priority-btn{color:var(--am);opacity:1}
+.planner-task .priority-btn:hover{background:var(--amb);color:var(--am)}
+.planner-tools{flex-wrap:wrap}
+@media(max-width:480px){.planner-tools{align-items:stretch}.planner-progress{flex-basis:100%}.planner-filter{width:100%}}
 .planner-week{overflow-x:auto;margin-bottom:16px;border:1px solid var(--bd);border-radius:12px;background:var(--card)}
 .planner-days{display:grid;grid-template-columns:repeat(5,minmax(170px,1fr));min-width:850px}
 .planner-day{min-height:220px;padding:10px;border-right:1px solid var(--bd)}.planner-day:last-child{border-right:0}
@@ -150,7 +161,7 @@ td select,td input[type=text],.note-cell{border-radius:5px}
 .planner-day-head{align-items:center;padding-bottom:9px;margin-bottom:10px;font-size:12px}
 .planner-day-head b{text-transform:uppercase;letter-spacing:.35px}
 .planner-tasks{gap:6px;margin-bottom:10px}
-.planner-task{display:grid;grid-template-columns:16px minmax(0,1fr) 24px;align-items:center;gap:8px;min-height:34px;padding:4px 6px;border:0;border-bottom:1px solid var(--bd);border-radius:3px;background:transparent;box-shadow:none;font-size:13px;transition:background .14s}
+.planner-task{display:grid;grid-template-columns:16px minmax(0,1fr) 24px 24px;align-items:center;gap:6px;min-height:34px;padding:4px 6px;border:0;border-bottom:1px solid var(--bd);border-radius:3px;background:transparent;box-shadow:none;font-size:13px;transition:background .14s}
 .planner-task:last-child{border-bottom-color:transparent}
 .planner-task:hover{transform:none;border-color:var(--bd);box-shadow:none;background:var(--bg)}
 .planner-task input[type=checkbox]{appearance:none;-webkit-appearance:none;display:grid;place-content:center;width:16px;height:16px;margin:0;border:1px solid var(--mu);border-radius:4px;background:var(--card);cursor:pointer}
@@ -160,6 +171,13 @@ td select,td input[type=text],.note-cell{border-radius:5px}
 .planner-task span{min-width:0;line-height:1.35}
 .planner-task .ic{display:grid;place-items:center;width:24px;height:24px;padding:0;border-radius:4px;opacity:.45;line-height:1}
 .planner-task .ic:hover,.planner-task:focus-within .ic{opacity:1}
+.planner-task .priority-btn{color:var(--mu);font-size:15px;opacity:.75}
+.planner-task.priority .priority-btn{color:var(--am);opacity:1}
+.planner-task.priority:not(.done) span{font-weight:600}
+.planner-task .priority-btn:hover{background:var(--amb);color:var(--am)}
+.planner-task .ic[data-a=delPlan]{grid-column:4;grid-row:1}
+.planner-task .priority-btn{grid-column:3;grid-row:1;justify-self:center}
+.planner-task .ic[data-a=delPlan]:hover,.planner-task:focus-within .ic[data-a=delPlan]{opacity:.85}
 .planner-add input{min-height:34px;border-radius:5px}
 .planner-add button{min-width:34px;border-radius:5px;font-size:16px}
 @media(max-width:760px){.w{padding:16px 14px 40px}header{padding-bottom:12px}header h1{font-size:19px}.tabs{display:flex;width:100%}.tabs .btn{flex:1;padding:9px 4px}.planner-head{align-items:flex-start;flex-direction:column}.planner-nav{width:100%;justify-content:space-between}.planner-range{font-size:12px}.planner-days{min-width:940px}.swc{margin-top:16px;padding:32px 16px}.sh .pg{margin-left:0;width:100%}}
@@ -179,7 +197,7 @@ td select,td input[type=text],.note-cell{border-radius:5px}
 <div class="swr"><button class="btn p" id="swgo">Start</button><button class="btn d" id="swreset">Reset</button></div></div>
 <div class="sws2"><div class="stats"><div class="card st"><b id="swd">0u 00m</b><span>Vandaag</span></div><div class="card st"><b id="sww">0u 00m</b><span>Deze week</span></div></div></div>
 <div class="card hist"><h3>Per dag</h3><div id="swh"></div></div></div>
-<div id="pgP" class="page-panel" hidden><div class="planner"><div class="planner-head"><h2>Planner</h2><div class="planner-nav"><button class="btn" type="button" data-planner-nav="-1">Previous</button><span class="planner-range" id="plannerRange"></span><button class="btn" type="button" data-planner-nav="1">Next</button></div></div><div id="plannerWeeks"></div></div></div>
+<div id="pgP" class="page-panel" hidden><div class="planner"><div class="planner-head"><h2>Planner</h2><div class="planner-nav"><button class="btn" type="button" data-planner-today>Today</button><button class="btn" type="button" data-planner-nav="-1">Previous</button><span class="planner-range" id="plannerRange"></span><button class="btn" type="button" data-planner-nav="1">Next</button></div></div><div class="planner-tools"><div class="planner-progress"><div class="planner-progress-label"><b id="plannerProgressText">No tasks planned</b><span id="plannerProgressCount"></span></div><div class="bar" role="progressbar" aria-label="Visible planner tasks completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="plannerProgressBar" style="width:0%"></i></div></div><select class="planner-filter" id="plannerFilter" aria-label="Filter planner tasks"><option value="all">All tasks</option><option value="open">To do</option><option value="done">Completed</option><option value="priority">Important</option></select></div><div id="plannerWeeks"></div></div></div>
 </div><div id="mo"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
@@ -196,7 +214,7 @@ const ST={"JAVA":"00011001000011000","C#":"011000"},GP="11111000010010000";
 const seed=()=>({subjects:Object.entries(SEED).map(([n,c])=>{const s=mkS(n,c);(ST[n]||"").split("").forEach((d,i)=>{s.chapters[i].st=+d});if(n==="JAVA"){const k={id:uid(),name:"GroeiProject",type:"checkbox"};s.cols.push(k);s.chapters.forEach((c,i)=>{c.x[k.id]=GP[i]==="1"})}return s}),planner:{}});
 function valid(d){return d&&Array.isArray(d.subjects)&&d.subjects.every(s=>s&&typeof s.name==="string"&&Array.isArray(s.chapters)&&s.chapters.every(c=>c&&typeof c.name==="string"))}
 const okCols=a=>Array.isArray(a)?a.filter(c=>c&&c.id&&typeof c.name==="string"&&["text","checkbox","progress"].includes(c.type)).map(c=>({id:c.id,name:c.name,type:c.type})):[];
-function norm(d){const gc=okCols(d.cols),gh=Array.isArray(d.hidden)?d.hidden:[],planner={};if(d.planner&&typeof d.planner==="object"&&!Array.isArray(d.planner)){Object.entries(d.planner).forEach(([date,tasks])=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Array.isArray(tasks))return;planner[date]=tasks.filter(t=>t&&typeof t.title==="string").map(t=>({id:t.id||uid(),title:t.title,done:!!t.done}))})}return{subjects:d.subjects.map(s=>({id:s.id||uid(),name:s.name,exam:s.exam||"",collapsed:!!s.collapsed,cols:Array.isArray(s.cols)?okCols(s.cols):gc.map(c=>({...c})),hidden:Array.isArray(s.hidden)?s.hidden:[...gh],chapters:s.chapters.map(c=>mkC(c.name,Object.assign({},c,{id:c.id||uid(),x:(c.x&&typeof c.x==="object")?c.x:{}})))})),planner}}
+function norm(d){const gc=okCols(d.cols),gh=Array.isArray(d.hidden)?d.hidden:[],planner={};if(d.planner&&typeof d.planner==="object"&&!Array.isArray(d.planner)){Object.entries(d.planner).forEach(([date,tasks])=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Array.isArray(tasks))return;planner[date]=tasks.filter(t=>t&&typeof t.title==="string").map(t=>({id:t.id||uid(),title:t.title,done:!!t.done,priority:!!t.priority}))})}return{subjects:d.subjects.map(s=>({id:s.id||uid(),name:s.name,exam:s.exam||"",collapsed:!!s.collapsed,cols:Array.isArray(s.cols)?okCols(s.cols):gc.map(c=>({...c})),hidden:Array.isArray(s.hidden)?s.hidden:[...gh],chapters:s.chapters.map(c=>mkC(c.name,Object.assign({},c,{id:c.id||uid(),x:(c.x&&typeof c.x==="object")?c.x:{}})))})),planner}}
 let S,noStore=false;
 try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);if(valid(d))S=norm(d)}}catch(e){noStore=true}
 if(!S)S=seed();
@@ -218,15 +236,19 @@ function dash(){
 }
 const plannerStart="2026-12-19",plannerEnd="2027-01-26",plannerWindow=5;
 const plannerShift=(date,n)=>{const [y,m,d]=date.split("-").map(Number);return new Date(Date.UTC(y,m-1,d+n)).toISOString().slice(0,10)};
-let plannerViewStart=plannerShift(today(),-1);if(plannerViewStart<plannerStart)plannerViewStart=plannerStart;if(plannerViewStart>plannerEnd)plannerViewStart=plannerEnd;
+let plannerViewStart=plannerShift(today(),-1);if(plannerViewStart<plannerStart)plannerViewStart=plannerStart;if(plannerViewStart>plannerEnd)plannerViewStart=plannerShift(plannerEnd,-(plannerWindow-1));
 function plannerDates(){const dates=[];for(let i=0;i<plannerWindow;i++){const date=plannerShift(plannerViewStart,i);if(date<=plannerEnd)dates.push(date)}return dates}
 function plannerLabel(date,options){const [y,m,d]=date.split("-").map(Number);return new Date(Date.UTC(y,m-1,d)).toLocaleDateString("en-US",Object.assign({timeZone:"UTC"},options))}
 function renderPlanner(){
- const dates=plannerDates();
+ const dates=plannerDates(),filter=$("#plannerFilter").value,visibleTasks=dates.flatMap(date=>S.planner[date]||[]),complete=visibleTasks.filter(task=>task.done).length,important=visibleTasks.filter(task=>task.priority&&!task.done).length,percent=visibleTasks.length?Math.round(complete/visibleTasks.length*100):0;
+ $("#plannerProgressText").textContent=visibleTasks.length?`${complete} of ${visibleTasks.length} tasks complete`:"No tasks planned";
+ $("#plannerProgressCount").textContent=important?`${important} important`:"";
+ $("#plannerProgressBar").style.width=percent+"%";
+ $("#plannerProgressBar").parentElement.setAttribute("aria-valuenow",String(percent));
  $("#plannerRange").textContent=dates.length?`${plannerLabel(dates[0],{month:"short",day:"numeric",year:"numeric"})} – ${plannerLabel(dates[dates.length-1],{month:"short",day:"numeric",year:"numeric"})}`:"";
  $('[data-planner-nav="-1"]').disabled=plannerViewStart===plannerStart;
  $('[data-planner-nav="1"]').disabled=!dates.length||dates[dates.length-1]>=plannerEnd;
- $("#plannerWeeks").innerHTML=`<section class="planner-week"><div class="planner-days">${dates.map(date=>`<div class="planner-day${date===today()?" today":""}" data-plan-date="${date}"><div class="planner-day-head"><b>${plannerLabel(date,{weekday:"short"})}</b><span>${plannerLabel(date,{month:"short",day:"numeric"})}</span></div><div class="planner-tasks">${(S.planner[date]||[]).map(task=>`<div class="planner-task${task.done?" done":""}" draggable="true" data-plan-item="${esc(task.id)}"><input type="checkbox" data-plan-done${task.done?" checked":""} aria-label="Mark ${esc(task.title)} complete"><span>${esc(task.title)}</span><button class="ic" data-a="delPlan" title="Remove task" aria-label="Remove ${esc(task.title)}">✕</button></div>`).join("")}</div><form class="planner-add"><input type="text" name="title" placeholder="Add a task…" aria-label="Task for ${plannerLabel(date,{weekday:"long",month:"long",day:"numeric"})}" required><button class="btn" type="submit" aria-label="Add task">+</button></form></div>`).join("")}</div></section>`;
+ $("#plannerWeeks").innerHTML=`<section class="planner-week"><div class="planner-days">${dates.map(date=>{const dayTasks=S.planner[date]||[],dayDone=dayTasks.filter(task=>task.done).length,tasks=dayTasks.filter(task=>filter==="open"?!task.done:filter==="done"?task.done:filter==="priority"?task.priority:true),dayLabel=date===today()?"Today":date===plannerShift(today(),-1)?"Yesterday":"";return`<div class="planner-day${date===today()?" today":""}" data-plan-date="${date}"><div class="planner-day-head"><b>${plannerLabel(date,{weekday:"short"})}${dayLabel?` · <span class="day-badge">${dayLabel}</span>`:""}</b><span>${plannerLabel(date,{month:"short",day:"numeric"})}<small class="day-count" aria-label="${dayDone} of ${dayTasks.length} tasks complete">${dayDone}/${dayTasks.length}</small></span></div><div class="planner-tasks">${tasks.length?tasks.map(task=>`<div class="planner-task${task.done?" done":""}${task.priority?" priority":""}" draggable="true" data-plan-item="${esc(task.id)}"><input type="checkbox" data-plan-done${task.done?" checked":""} aria-label="Mark ${esc(task.title)} complete"><span>${esc(task.title)}</span><button class="ic priority-btn" data-a="togglePlanPriority" aria-pressed="${task.priority?"true":"false"}" title="${task.priority?"Remove importance":"Mark important"}" aria-label="${task.priority?"Remove importance from":"Mark as important"}: ${esc(task.title)}">${task.priority?"★":"☆"}</button><button class="ic" data-a="delPlan" title="Remove task" aria-label="Remove ${esc(task.title)}">✕</button></div>`).join(""):`<div class="planner-empty">${dayTasks.length?"No tasks match":"Nothing planned"}</div>`}</div><form class="planner-add"><input type="text" name="title" placeholder="Add a task…" aria-label="Task for ${plannerLabel(date,{weekday:"long",month:"long",day:"numeric"})}" required><button class="btn" type="submit" aria-label="Add task">+</button></form></div>`}).join("")}</div></section>`;
 }
 const sel=(f,v)=>`<select class="s${v}" data-ch="${f}">${PL.map((l,i)=>`<option value="${i}"${i===v?" selected":""}>${l}</option>`).join("")}</select>`;
 const BC=[["n","Notes",c=>sel("n",c.n)],["nd","Notes Done",c=>`<input type="checkbox" data-ch="nd"${c.nd?" checked":""}>`],["t","Theory",c=>sel("t",c.t)],["e","Exercises",c=>sel("e",c.e)],["ed","Exercises Done",c=>`<input type="checkbox" data-ch="ed"${c.ed?" checked":""}>`],["r","Revision",c=>sel("r",c.r)],["st","Status",c=>`<select class="s${c.st}" data-ch="st">${SL.map((l,k)=>`<option value="${k}"${k===c.st?" selected":""}>${l}</option>`).join("")}</select>`]];
@@ -299,6 +321,7 @@ document.addEventListener("click",e=>{
   case"delS":confirmBox(`Delete subject “${s.name}” and all ${s.chapters.length} of its chapters? This cannot be undone.`,()=>{S.subjects=S.subjects.filter(x=>x!==s);save()});break;
   case"delC":confirmBox(`Delete chapter “${c.name}”?`,()=>{s.chapters=s.chapters.filter(x=>x!==c);save()});break;
   case"delPlan":{const day=b.closest("[data-plan-date]");S.planner[day.dataset.planDate]=(S.planner[day.dataset.planDate]||[]).filter(task=>task.id!==b.closest("[data-plan-item]").dataset.planItem);save();renderPlanner();break}
+  case"togglePlanPriority":{const day=b.closest("[data-plan-date]"),task=(S.planner[day.dataset.planDate]||[]).find(item=>item.id===b.closest("[data-plan-item]").dataset.planItem);if(task){task.priority=!task.priority;save();renderPlanner()}break}
   case"open":detail(s,c);break;
   case"reset":confirmBox("Reset ALL data to the original subjects and chapters? Everything you entered will be lost. Consider exporting a backup first.",()=>{S=seed();save()});break;
   case"export":{const bl=new Blob([JSON.stringify({app:"exam-study-tracker",version:1,exported:new Date().toISOString(),subjects:S.subjects,planner:S.planner},null,2)],{type:"application/json"}),u=URL.createObjectURL(bl),l=document.createElement("a");l.href=u;l.download="exam-tracker-backup-"+today()+".json";document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),500);break}
@@ -315,8 +338,9 @@ document.addEventListener("change",e=>{
  else{c[f]=+t.value;if(f!=="st"){c[f+"d"]=c[f]===2}}
  save();render()});
 document.addEventListener("change",e=>{if(!e.target.matches("[data-plan-done]"))return;const day=e.target.closest("[data-plan-date]"),task=(S.planner[day.dataset.planDate]||[]).find(item=>item.id===e.target.closest("[data-plan-item]").dataset.planItem);if(!task)return;task.done=e.target.checked;save();renderPlanner()});
-document.addEventListener("submit",e=>{if(!e.target.matches(".planner-add"))return;e.preventDefault();const title=e.target.elements.title.value.trim();if(!title){e.target.elements.title.focus();return}const day=e.target.closest("[data-plan-date]").dataset.planDate;(S.planner[day]||(S.planner[day]=[])).push({id:uid(),title,done:false});save();renderPlanner()});
-document.addEventListener("click",e=>{const b=e.target.closest("[data-planner-nav]");if(!b||b.disabled)return;plannerViewStart=plannerShift(plannerViewStart,Number(b.dataset.plannerNav)*plannerWindow);renderPlanner()});
+document.addEventListener("submit",e=>{if(!e.target.matches(".planner-add"))return;e.preventDefault();const title=e.target.elements.title.value.trim();if(!title){e.target.elements.title.focus();return}const day=e.target.closest("[data-plan-date]").dataset.planDate;(S.planner[day]||(S.planner[day]=[])).push({id:uid(),title,done:false,priority:false});save();renderPlanner()});
+document.addEventListener("click",e=>{if(e.target.closest("[data-planner-today]")){plannerViewStart=plannerShift(today(),-1);if(plannerViewStart<plannerStart)plannerViewStart=plannerStart;if(plannerViewStart>plannerEnd)plannerViewStart=plannerShift(plannerEnd,-(plannerWindow-1));renderPlanner();return}const b=e.target.closest("[data-planner-nav]");if(!b||b.disabled)return;plannerViewStart=plannerShift(plannerViewStart,Number(b.dataset.plannerNav)*plannerWindow);renderPlanner()});
+$("#plannerFilter").addEventListener("change",renderPlanner);
 $("#q").addEventListener("input",render);$("#f").addEventListener("change",render);
 document.addEventListener("input",e=>{if(e.target.matches(".note-cell"))fitNote(e.target)});
 $("#fi").addEventListener("change",e=>{
@@ -379,7 +403,7 @@ function requireSharedEditor(e){
  if(sharedUser)return true;
  e.preventDefault();e.stopImmediatePropagation();sharedText("Sign in with an allow-listed email to edit",true);$("#sharedEmail").focus();return false;
 }
-const writeActions=["addS","editS","addC","cols","addCol","delCol","tog","delS","delC","delPlan","open","reset","import"];
+const writeActions=["addS","editS","addC","cols","addCol","delCol","tog","delS","delC","delPlan","togglePlanPriority","open","reset","import"];
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b&&writeActions.includes(b.dataset.a))requireSharedEditor(e)},true);
 document.addEventListener("change",e=>{if(e.target.dataset.ch||e.target.dataset.x||e.target.id==="msub")requireSharedEditor(e)},true);
 document.addEventListener("change",e=>{if(e.target.matches("[data-plan-done]"))requireSharedEditor(e)},true);
