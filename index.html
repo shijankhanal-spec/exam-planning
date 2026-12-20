@@ -73,21 +73,107 @@ select.s0{background:var(--rdb);color:var(--rd)}select.s1{background:var(--blb);
 @media(max-width:760px){.dash{grid-template-columns:1fr}.sh .pg{margin-left:0;width:100%}}
 #sharedEmail{width:190px}
 #sharedState{font-size:12px}
+:root{--bg:#f4f6fb;--card:#fff;--tx:#202638;--mu:#788197;--bd:#e2e7f0;--ac:#596ee8;--rd:#d95757;--rdb:#fff0ef;--bl:#536fe0;--blb:#edf1ff;--gn:#25865b;--gnb:#e9f8ef;--am:#ab741d;--amb:#fff5df;--sh:0 10px 28px rgba(32,45,79,.07)}
+[data-theme=dark]{--bg:#11141d;--card:#191e2a;--tx:#edf0f8;--mu:#a0a9bd;--bd:#2c3445;--ac:#8293ff;--rd:#ff8383;--rdb:#382426;--bl:#9cafff;--blb:#252d46;--gn:#64d49a;--gnb:#1d3329;--am:#f0c16b;--amb:#352e20;--sh:0 12px 32px rgba(0,0,0,.2)}
+body{background:radial-gradient(ellipse at 5% 0,rgba(89,110,232,.10),transparent 36%),var(--bg);transition:background .2s,color .2s}
+.w{max-width:1320px;padding:24px 24px 64px}
+header{gap:9px;padding:15px 18px;margin-bottom:20px;border:1px solid var(--bd);border-radius:18px;background:var(--card);box-shadow:var(--sh)}
+header h1{display:flex;align-items:center;gap:12px;flex:1 0 100%;font-size:22px;letter-spacing:-.6px}
+header h1:before{content:"";width:36px;height:36px;flex:none;border-radius:12px;background:linear-gradient(145deg,#7186ff,#9d72ec);box-shadow:0 6px 14px rgba(89,110,232,.25)}
+.btn{border-radius:10px;padding:8px 13px;font-weight:550;transition:transform .16s ease,box-shadow .16s ease,background .16s ease,border-color .16s ease,color .16s ease}
+.btn:hover{transform:translateY(-1px);box-shadow:0 5px 12px rgba(40,54,94,.10)}
+.btn:active{transform:translateY(0)}
+.btn.p{background:linear-gradient(135deg,var(--ac),#7b68dc);border-color:transparent;box-shadow:0 5px 12px rgba(89,110,232,.2)}
+.btn.d{color:var(--rd);border-color:var(--bd)}
+.ic{transition:background .15s ease,color .15s ease,transform .15s ease}
+.ic:hover{transform:scale(1.08)}
+input,select,textarea{border-radius:10px;transition:border-color .15s ease,box-shadow .15s ease,background .15s ease}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px rgba(89,110,232,.15)}
+#sv,#sharedState{display:inline-flex;align-items:center;min-height:32px;padding:5px 10px;border-radius:999px;background:var(--gnb);color:var(--gn);font-size:12px;font-weight:600}
+#sv.er,#sharedState.er{background:var(--amb);color:var(--am)}
+#sharedEmail{width:180px;max-width:100%}
+.tabs{display:inline-flex;gap:4px;padding:4px;margin:0 0 20px;border:1px solid var(--bd);border-radius:14px;background:var(--card);box-shadow:var(--sh)}
+.tabs .btn{border:0;border-radius:10px;padding:9px 16px;background:transparent;color:var(--mu)}
+.tabs .btn:hover{background:var(--bg);box-shadow:none}
+.tabs .btn.on,.tabs .btn.on:hover{color:#fff;background:linear-gradient(135deg,var(--ac),#7b68dc);box-shadow:0 4px 10px rgba(89,110,232,.2)}
+.page-panel:not([hidden]){animation:page-enter .24s ease both}
+@keyframes page-enter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.stats{gap:12px;margin-bottom:16px}
+.st{padding:16px;border:1px solid var(--bd);border-radius:15px;box-shadow:var(--sh);transition:transform .18s ease,box-shadow .18s ease}
+.st:hover{transform:translateY(-2px);box-shadow:0 14px 28px rgba(32,45,79,.1)}
+.st b{font-size:27px;letter-spacing:-.7px}
+.st span{font-size:12px;letter-spacing:.15px}
+.dash{margin-bottom:20px}
+.dash>div{padding:18px;border-radius:16px}
+.dash h3,.att h3{margin-bottom:12px;color:var(--tx);font-size:14px;letter-spacing:.2px;text-transform:none}
+.bar{height:9px;background:var(--bd)}
+.bar i{background:linear-gradient(90deg,#4ec995,var(--gn))}
+.sp{margin:8px 0}
+.tools{gap:10px;margin-bottom:18px}
+.tools input,.tools select{min-height:42px}
+.sub{margin-bottom:16px;border-radius:16px;box-shadow:var(--sh);transition:box-shadow .18s ease}
+.sub:hover{box-shadow:0 14px 32px rgba(32,45,79,.1)}
+.sh{padding:15px 17px;transition:background .16s ease}
+.sh:hover{background:linear-gradient(100deg,var(--card),var(--bg))}
+.sh .t{font-size:17px}
+.sh .m{padding:3px 9px;border-radius:999px;background:var(--bg);font-size:12px}
+.sh .pg b{font-variant-numeric:tabular-nums}
+.tw{border-color:var(--bd)}
+table{min-width:880px}
+th{position:sticky;top:0;z-index:1;background:var(--bg);padding:10px 11px}
+td{padding:9px 11px}
+tr:hover td{background:var(--blb)}
+td select,td input[type=text],.note-cell{border-radius:8px}
+.note-cell{padding:6px 8px}
+.lnk{font-size:13px}
+.bd{font-weight:600}
+.ov{backdrop-filter:blur(4px)}
+.md{border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.24)}
+.swc{max-width:560px;margin:28px auto 0;padding:44px 24px;border-radius:24px;background:linear-gradient(145deg,var(--card),var(--bg));box-shadow:var(--sh)}
+#swt{font-size:clamp(54px,13vw,88px);letter-spacing:-2px;background:linear-gradient(120deg,var(--ac),#a16de0);-webkit-background-clip:text;background-clip:text;color:transparent}
+#sws{margin:10px 0 28px;font-size:14px}
+.swr .btn{min-width:132px;border-radius:12px;padding:12px 26px}
+.sws2{max-width:560px;margin:16px auto 0}
+.hist{max-width:560px;margin:16px auto 0;padding:18px;border-radius:16px;box-shadow:var(--sh)}
+.hist h3{color:var(--tx);font-size:14px;text-transform:none;letter-spacing:0}
+.hr{padding:8px 0}
+.planner-head{margin-bottom:16px}
+.planner-head h2{font-size:22px;letter-spacing:-.5px}
+.planner-week{border:0;border-radius:0;background:transparent;overflow-x:auto}
+.planner-days{gap:12px;min-width:940px}
+.planner-day{min-height:265px;padding:14px;border:1px solid var(--bd)!important;border-radius:15px;background:var(--card);box-shadow:var(--sh);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;animation:day-enter .3s ease both}
+.planner-day:nth-child(2){animation-delay:.025s}.planner-day:nth-child(3){animation-delay:.05s}.planner-day:nth-child(4){animation-delay:.075s}.planner-day:nth-child(5){animation-delay:.1s}
+@keyframes day-enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.planner-day:hover{transform:translateY(-2px);box-shadow:0 14px 28px rgba(32,45,79,.1)}
+.planner-day.today{border-color:var(--ac)!important;background:linear-gradient(160deg,var(--blb),var(--card) 50%)}
+.planner-day.today .planner-day-head b{color:var(--ac)}
+.planner-day.drop-target{outline:2px solid var(--ac);outline-offset:2px}
+.planner-day-head{align-items:center;padding-bottom:11px;margin-bottom:12px;font-size:13px}
+.planner-day-head b{text-transform:uppercase;letter-spacing:.5px}
+.planner-tasks{gap:8px;margin-bottom:12px}
+.planner-task{padding:9px;border-radius:9px;background:var(--bg);box-shadow:0 2px 6px rgba(32,45,79,.04);transition:transform .14s ease,border-color .14s ease,box-shadow .14s ease}
+.planner-task:hover{transform:translateY(-1px);border-color:var(--ac);box-shadow:0 5px 12px rgba(32,45,79,.08)}
+.planner-task input{accent-color:var(--ac)}
+.planner-add input{min-height:36px;border-radius:9px}
+.planner-add button{min-width:36px;border-radius:9px;font-size:17px}
+@media(max-width:760px){.w{padding:12px 12px 40px}header{padding:13px;border-radius:14px}header h1{font-size:20px}.tabs{display:flex;width:100%}.tabs .btn{flex:1;padding:9px 10px}.planner-head{align-items:flex-start;flex-direction:column}.planner-nav{width:100%;justify-content:space-between}.planner-range{font-size:12px}.planner-days{min-width:940px}.swc{margin-top:16px;padding:34px 16px}.sh .pg{margin-left:0;width:100%}}
+@media(max-width:480px){header h1{font-size:18px}#sharedEmail{width:100%;flex:1 1 100%}#sharedState{font-size:11px}.tabs{margin-bottom:16px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.st{padding:12px}.st b{font-size:23px}.tools{align-items:stretch}.tools input{min-width:100%}.tools select{flex:1}.planner-nav{gap:5px}.planner-nav .btn{padding:7px 10px}.planner-range{font-size:11px}.swr .btn{min-width:0;flex:1}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style></head><body><div class="w">
 <header><h1> Exam Study Tracker</h1><span id="sv"></span>
 <span id="sharedState">Connecting to shared tracker…</span><input id="sharedEmail" type="email" autocomplete="email" placeholder="Editor email"><button class="btn" id="sharedLogin">Email sign-in</button><button class="btn" id="sharedLogout" hidden>Sign out</button><button class="btn" id="sharedReload" hidden>Reload shared</button>
 <button class="btn" data-a="theme"> Theme</button><button class="btn" data-a="export">Export</button><button class="btn" data-a="import">Import</button><button class="btn d" data-a="reset">Reset</button><input type="file" id="fi" accept=".json,application/json" hidden></header>
 <div class="tabs"><button class="btn on" data-tab="T"> Tracker</button><button class="btn" data-tab="S"> Stopwatch</button><button class="btn" data-tab="P"> Planner</button></div>
-<div id="pgT"><div id="warn">⚠ Browser storage is unavailable here, so changes are NOT persisted. Use Export regularly.</div>
+<div id="pgT" class="page-panel"><div id="warn">⚠ Browser storage is unavailable here, so changes are NOT persisted. Use Export regularly.</div>
 <div class="stats" id="stats"></div>
 <div class="dash"><div class="card"><h3>Overall progress</h3><div class="bar" style="height:14px"><i id="ob"></i></div><div id="sps" style="margin-top:10px"></div></div></div>
 <div class="tools"><input id="q" type="search" placeholder="Search subjects or chapters…"><select id="f"><option value="all">All Chapters</option><option value="0">Not Started</option><option value="1">In Progress</option><option value="2">Completed</option><option value="nn">Notes Not Completed</option><option value="ne">Exercises Not Completed</option><option value="rp">Revision Pending</option></select><button class="btn p" data-a="addS">+ Add Subject</button></div>
 <div id="subs"></div></div>
-<div id="pgS" hidden><div class="card swc"><div id="swt">00:00:00</div><div id="sws">Klaar om te starten</div>
+<div id="pgS" class="page-panel" hidden><div class="card swc"><div id="swt">00:00:00</div><div id="sws">Klaar om te starten</div>
 <div class="swr"><button class="btn p" id="swgo">Start</button><button class="btn d" id="swreset">Reset</button></div></div>
 <div class="sws2"><div class="stats"><div class="card st"><b id="swd">0u 00m</b><span>Vandaag</span></div><div class="card st"><b id="sww">0u 00m</b><span>Deze week</span></div></div></div>
 <div class="card hist"><h3>Per dag</h3><div id="swh"></div></div></div>
-<div id="pgP" hidden><div class="planner"><div class="planner-head"><h2>Planner</h2><div class="planner-nav"><button class="btn" type="button" data-planner-nav="-1">Previous</button><span class="planner-range" id="plannerRange"></span><button class="btn" type="button" data-planner-nav="1">Next</button></div></div><div id="plannerWeeks"></div></div></div>
+<div id="pgP" class="page-panel" hidden><div class="planner"><div class="planner-head"><h2>Planner</h2><div class="planner-nav"><button class="btn" type="button" data-planner-nav="-1">Previous</button><span class="planner-range" id="plannerRange"></span><button class="btn" type="button" data-planner-nav="1">Next</button></div></div><div id="plannerWeeks"></div></div></div>
 </div><div id="mo"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
