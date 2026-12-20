@@ -1,6 +1,6 @@
 # Exam Planning
 
-This is a public study tracker. The shared tracker data is stored in Supabase, not in GitHub or in the HTML file. The database is configured for public reads and authenticated, allow-listed edits, so anyone can view its subjects, progress, and notes. The stopwatch history remains local to each browser.
+This is a public study tracker. The shared tracker data is stored in Supabase, not in GitHub or in the HTML file. The database is configured for public reads and authenticated, allow-listed edits, so anyone can view its subjects, progress, notes, and planner. The planner covers December 20, 2026 through January 26, 2027. The stopwatch history remains local to each browser.
 
 ## Set up shared access
 

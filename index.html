@@ -53,6 +53,18 @@ select.s0{background:var(--rdb);color:var(--rd)}select.s1{background:var(--blb);
 .hist{max-width:460px;margin:0 auto;padding:14px}.hist h3{margin:0 0 8px;font-size:13px;color:var(--mu);font-weight:600;text-transform:uppercase;letter-spacing:.4px}
 .hr{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--bd);font-size:13px}.hr:last-child{border:0}
 .hr .dn{width:110px;white-space:nowrap}.hr .bar{flex:1}.hr .hv{width:62px;text-align:right;font-variant-numeric:tabular-nums}
+.planner{margin:0 0 16px}.planner-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px}.planner-head h2{margin:0;font-size:18px}.planner-range{color:var(--mu);font-size:13px}
+.planner-week{overflow-x:auto;margin-bottom:16px;border:1px solid var(--bd);border-radius:12px;background:var(--card)}
+.planner-week-title{padding:10px 12px;border-bottom:1px solid var(--bd);font-size:13px;font-weight:600;color:var(--mu)}
+.planner-days{display:grid;grid-template-columns:repeat(7,minmax(150px,1fr));min-width:1080px}
+.planner-day{min-height:180px;padding:10px;border-right:1px solid var(--bd)}.planner-day:last-child{border-right:0}
+.planner-day.today{background:var(--blb)}
+.planner-day-head{display:flex;justify-content:space-between;gap:4px;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid var(--bd);font-size:12px}
+.planner-day-head span{color:var(--mu);white-space:nowrap}.planner-tasks{display:grid;gap:6px;margin-bottom:8px}
+.planner-task{display:flex;align-items:flex-start;gap:6px;padding:7px;border:1px solid var(--bd);border-radius:7px;background:var(--bg);font-size:12px}
+.planner-task input{width:15px;height:15px;flex:none;margin:2px 0 0;accent-color:var(--gn)}.planner-task span{flex:1;overflow-wrap:anywhere}
+.planner-task.done span{color:var(--mu);text-decoration:line-through}
+.planner-task .ic{padding:0 3px}.planner-add{display:flex;gap:4px}.planner-add input{min-width:0;padding:4px 6px;font-size:12px}.planner-add button{flex:none;padding:3px 8px}
 #swt{font-size:clamp(44px,15vw,72px);font-weight:650;letter-spacing:-1px;font-variant-numeric:tabular-nums;line-height:1.1}
 #sws{color:var(--mu);font-size:13px;margin:6px 0 24px}#sws.run{color:var(--gn)}
 .swr{display:flex;gap:10px;justify-content:center}.swr .btn{font-size:16px;padding:10px 26px;min-width:120px}
@@ -64,7 +76,7 @@ select.s0{background:var(--rdb);color:var(--rd)}select.s1{background:var(--blb);
 <header><h1> Exam Study Tracker</h1><span id="sv"></span>
 <span id="sharedState">Connecting to shared tracker…</span><input id="sharedEmail" type="email" autocomplete="email" placeholder="Editor email"><button class="btn" id="sharedLogin">Email sign-in</button><button class="btn" id="sharedLogout" hidden>Sign out</button><button class="btn" id="sharedReload" hidden>Reload shared</button>
 <button class="btn" data-a="theme"> Theme</button><button class="btn" data-a="export">Export</button><button class="btn" data-a="import">Import</button><button class="btn d" data-a="reset">Reset</button><input type="file" id="fi" accept=".json,application/json" hidden></header>
-<div class="tabs"><button class="btn on" data-tab="T"> Tracker</button><button class="btn" data-tab="S"> Stopwatch</button></div>
+<div class="tabs"><button class="btn on" data-tab="T"> Tracker</button><button class="btn" data-tab="S"> Stopwatch</button><button class="btn" data-tab="P"> Planner</button></div>
 <div id="pgT"><div id="warn">⚠ Browser storage is unavailable here, so changes are NOT persisted. Use Export regularly.</div>
 <div class="stats" id="stats"></div>
 <div class="dash"><div class="card"><h3>Overall progress</h3><div class="bar" style="height:14px"><i id="ob"></i></div><div id="sps" style="margin-top:10px"></div></div></div>
@@ -74,6 +86,7 @@ select.s0{background:var(--rdb);color:var(--rd)}select.s1{background:var(--blb);
 <div class="swr"><button class="btn p" id="swgo">Start</button><button class="btn d" id="swreset">Reset</button></div></div>
 <div class="sws2"><div class="stats"><div class="card st"><b id="swd">0u 00m</b><span>Vandaag</span></div><div class="card st"><b id="sww">0u 00m</b><span>Deze week</span></div></div></div>
 <div class="card hist"><h3>Per dag</h3><div id="swh"></div></div></div>
+<div id="pgP" hidden><div class="planner"><div class="planner-head"><h2>Planner</h2><span class="planner-range">Dec 20, 2026 – Jan 26, 2027</span></div><div id="plannerWeeks"></div></div></div>
 </div><div id="mo"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
@@ -87,10 +100,10 @@ const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth
 const mkC=(n,o={})=>Object.assign({id:uid(),name:n,desc:"",prio:false,n:0,nd:false,t:0,td:false,e:0,ed:false,r:0,rd:false,st:0,x:{},notes:"",concepts:"",unclear:"",questions:"",last:"",next:""},o);
 const mkS=(n,cs=[])=>({id:uid(),name:n,exam:"",collapsed:false,cols:[],hidden:[],chapters:cs.map(c=>mkC(c))});
 const ST={"JAVA":"00011001000011000","C#":"011000"},GP="11111000010010000";
-const seed=()=>({subjects:Object.entries(SEED).map(([n,c])=>{const s=mkS(n,c);(ST[n]||"").split("").forEach((d,i)=>{s.chapters[i].st=+d});if(n==="JAVA"){const k={id:uid(),name:"GroeiProject",type:"checkbox"};s.cols.push(k);s.chapters.forEach((c,i)=>{c.x[k.id]=GP[i]==="1"})}return s})});
+const seed=()=>({subjects:Object.entries(SEED).map(([n,c])=>{const s=mkS(n,c);(ST[n]||"").split("").forEach((d,i)=>{s.chapters[i].st=+d});if(n==="JAVA"){const k={id:uid(),name:"GroeiProject",type:"checkbox"};s.cols.push(k);s.chapters.forEach((c,i)=>{c.x[k.id]=GP[i]==="1"})}return s}),planner:{}});
 function valid(d){return d&&Array.isArray(d.subjects)&&d.subjects.every(s=>s&&typeof s.name==="string"&&Array.isArray(s.chapters)&&s.chapters.every(c=>c&&typeof c.name==="string"))}
 const okCols=a=>Array.isArray(a)?a.filter(c=>c&&c.id&&typeof c.name==="string"&&["text","checkbox","progress"].includes(c.type)).map(c=>({id:c.id,name:c.name,type:c.type})):[];
-function norm(d){const gc=okCols(d.cols),gh=Array.isArray(d.hidden)?d.hidden:[];return{subjects:d.subjects.map(s=>({id:s.id||uid(),name:s.name,exam:s.exam||"",collapsed:!!s.collapsed,cols:Array.isArray(s.cols)?okCols(s.cols):gc.map(c=>({...c})),hidden:Array.isArray(s.hidden)?s.hidden:[...gh],chapters:s.chapters.map(c=>mkC(c.name,Object.assign({},c,{id:c.id||uid(),x:(c.x&&typeof c.x==="object")?c.x:{}})))}))}}
+function norm(d){const gc=okCols(d.cols),gh=Array.isArray(d.hidden)?d.hidden:[],planner={};if(d.planner&&typeof d.planner==="object"&&!Array.isArray(d.planner)){Object.entries(d.planner).forEach(([date,tasks])=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Array.isArray(tasks))return;planner[date]=tasks.filter(t=>t&&typeof t.title==="string").map(t=>({id:t.id||uid(),title:t.title,done:!!t.done}))})}return{subjects:d.subjects.map(s=>({id:s.id||uid(),name:s.name,exam:s.exam||"",collapsed:!!s.collapsed,cols:Array.isArray(s.cols)?okCols(s.cols):gc.map(c=>({...c})),hidden:Array.isArray(s.hidden)?s.hidden:[...gh],chapters:s.chapters.map(c=>mkC(c.name,Object.assign({},c,{id:c.id||uid(),x:(c.x&&typeof c.x==="object")?c.x:{}})))})),planner}}
 let S,noStore=false;
 try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);if(valid(d))S=norm(d)}}catch(e){noStore=true}
 if(!S)S=seed();
@@ -109,6 +122,14 @@ function dash(){
  $("#stats").innerHTML=[["Total Subjects",S.subjects.length],["Total Chapters",T],["Completed",cnt(2)],["In Progress",cnt(1)],["Not Started",cnt(0)],["Completion",p+"%"]].map(([l,v])=>`<div class="card st"><b>${v}</b><span>${l}</span></div>`).join("");
  $("#ob").style.width=p+"%";
  $("#sps").innerHTML=S.subjects.map(s=>`<div class="sp"><span>${esc(s.name)}</span><div class="bar"><i style="width:${pct(s)}%"></i></div><em>${pct(s)}%</em></div>`).join("")||'<div class="empty">No subjects yet</div>';
+}
+const plannerStart="2026-12-20",plannerEnd="2027-01-26";
+function plannerDates(){const dates=[];for(let t=Date.parse(plannerStart+"T00:00:00Z"),end=Date.parse(plannerEnd+"T00:00:00Z");t<=end;t+=86400000)dates.push(new Date(t).toISOString().slice(0,10));return dates}
+function plannerLabel(date,options){const [y,m,d]=date.split("-").map(Number);return new Date(Date.UTC(y,m-1,d)).toLocaleDateString("en-US",Object.assign({timeZone:"UTC"},options))}
+function renderPlanner(){
+ const dates=plannerDates(),weeks=[];
+ for(let i=0;i<dates.length;i+=7)weeks.push(dates.slice(i,i+7));
+ $("#plannerWeeks").innerHTML=weeks.map((week,index)=>`<section class="planner-week"><div class="planner-week-title">Week ${index+1} · ${plannerLabel(week[0],{month:"short",day:"numeric"})} – ${plannerLabel(week[week.length-1],{month:"short",day:"numeric"})}</div><div class="planner-days">${week.map(date=>`<div class="planner-day${date===today()?" today":""}" data-plan-date="${date}"><div class="planner-day-head"><b>${plannerLabel(date,{weekday:"short"})}</b><span>${plannerLabel(date,{month:"short",day:"numeric"})}</span></div><div class="planner-tasks">${(S.planner[date]||[]).map(task=>`<div class="planner-task${task.done?" done":""}" data-plan-item="${esc(task.id)}"><input type="checkbox" data-plan-done${task.done?" checked":""} aria-label="Mark ${esc(task.title)} complete"><span>${esc(task.title)}</span><button class="ic" data-a="delPlan" title="Remove task" aria-label="Remove ${esc(task.title)}">✕</button></div>`).join("")}</div><form class="planner-add"><input type="text" name="title" placeholder="Add a task…" aria-label="Task for ${plannerLabel(date,{weekday:"long",month:"long",day:"numeric"})}" required><button class="btn" type="submit" aria-label="Add task">+</button></form></div>`).join("")}</div></section>`).join("");
 }
 const sel=(f,v)=>`<select class="s${v}" data-ch="${f}">${PL.map((l,i)=>`<option value="${i}"${i===v?" selected":""}>${l}</option>`).join("")}</select>`;
 const BC=[["n","Notes",c=>sel("n",c.n)],["nd","Notes Done",c=>`<input type="checkbox" data-ch="nd"${c.nd?" checked":""}>`],["t","Theory",c=>sel("t",c.t)],["e","Exercises",c=>sel("e",c.e)],["ed","Exercises Done",c=>`<input type="checkbox" data-ch="ed"${c.ed?" checked":""}>`],["r","Revision",c=>sel("r",c.r)],["st","Status",c=>`<select class="s${c.st}" data-ch="st">${SL.map((l,k)=>`<option value="${k}"${k===c.st?" selected":""}>${l}</option>`).join("")}</select>`]];
@@ -137,6 +158,7 @@ function render(){
  }
  $("#subs").innerHTML=h||`<div class="card empty">${filt?"No chapters match your search/filter.":"No subjects yet. Click “+ Add Subject”."}</div>`;
  document.querySelectorAll(".note-cell").forEach(fitNote);
+ renderPlanner();
  scrollTo(0,y);
 }
 /* modals */
@@ -179,9 +201,10 @@ document.addEventListener("click",e=>{
   case"tog":s.collapsed=!s.collapsed;save();render();break;
   case"delS":confirmBox(`Delete subject “${s.name}” and all ${s.chapters.length} of its chapters? This cannot be undone.`,()=>{S.subjects=S.subjects.filter(x=>x!==s);save()});break;
   case"delC":confirmBox(`Delete chapter “${c.name}”?`,()=>{s.chapters=s.chapters.filter(x=>x!==c);save()});break;
+  case"delPlan":{const day=b.closest("[data-plan-date]");S.planner[day.dataset.planDate]=(S.planner[day.dataset.planDate]||[]).filter(task=>task.id!==b.closest("[data-plan-item]").dataset.planItem);save();renderPlanner();break}
   case"open":detail(s,c);break;
   case"reset":confirmBox("Reset ALL data to the original subjects and chapters? Everything you entered will be lost. Consider exporting a backup first.",()=>{S=seed();save()});break;
-  case"export":{const bl=new Blob([JSON.stringify({app:"exam-study-tracker",version:1,exported:new Date().toISOString(),subjects:S.subjects},null,2)],{type:"application/json"}),u=URL.createObjectURL(bl),l=document.createElement("a");l.href=u;l.download="exam-tracker-backup-"+today()+".json";document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),500);break}
+  case"export":{const bl=new Blob([JSON.stringify({app:"exam-study-tracker",version:1,exported:new Date().toISOString(),subjects:S.subjects,planner:S.planner},null,2)],{type:"application/json"}),u=URL.createObjectURL(bl),l=document.createElement("a");l.href=u;l.download="exam-tracker-backup-"+today()+".json";document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),500);break}
   case"import":$("#fi").click();break;
   case"x":close();break;
   case"ok":{const m=$("#mo"),fn=m._ok;if(fn&&fn()===false)break;m._ok=null;close();break}
@@ -194,6 +217,8 @@ document.addEventListener("change",e=>{
  if(t.type==="checkbox"){c[f]=t.checked;const p=f[0];c[p]=t.checked?2:(c[p]===2?1:c[p])}
  else{c[f]=+t.value;if(f!=="st"){c[f+"d"]=c[f]===2}}
  save();render()});
+document.addEventListener("change",e=>{if(!e.target.matches("[data-plan-done]"))return;const day=e.target.closest("[data-plan-date]"),task=(S.planner[day.dataset.planDate]||[]).find(item=>item.id===e.target.closest("[data-plan-item]").dataset.planItem);if(!task)return;task.done=e.target.checked;save();renderPlanner()});
+document.addEventListener("submit",e=>{if(!e.target.matches(".planner-add"))return;e.preventDefault();const title=e.target.elements.title.value.trim();if(!title){e.target.elements.title.focus();return}const day=e.target.closest("[data-plan-date]").dataset.planDate;(S.planner[day]||(S.planner[day]=[])).push({id:uid(),title,done:false});save();renderPlanner()});
 $("#q").addEventListener("input",render);$("#f").addEventListener("change",render);
 document.addEventListener("input",e=>{if(e.target.matches(".note-cell"))fitNote(e.target)});
 $("#fi").addEventListener("change",e=>{
@@ -251,11 +276,13 @@ function requireSharedEditor(e){
  if(sharedUser)return true;
  e.preventDefault();e.stopImmediatePropagation();sharedText("Sign in with an allow-listed email to edit",true);$("#sharedEmail").focus();return false;
 }
-const writeActions=["addS","editS","addC","cols","addCol","delCol","tog","delS","delC","open","reset","import"];
+const writeActions=["addS","editS","addC","cols","addCol","delCol","tog","delS","delC","delPlan","open","reset","import"];
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b&&writeActions.includes(b.dataset.a))requireSharedEditor(e)},true);
 document.addEventListener("change",e=>{if(e.target.dataset.ch||e.target.dataset.x||e.target.id==="msub")requireSharedEditor(e)},true);
+document.addEventListener("change",e=>{if(e.target.matches("[data-plan-done]"))requireSharedEditor(e)},true);
 document.addEventListener("input",e=>{if(e.target.dataset.f)requireSharedEditor(e)},true);
 document.addEventListener("dragstart",e=>{if(e.target.closest("tr[data-c]"))requireSharedEditor(e)},true);
+document.addEventListener("submit",e=>{if(e.target.matches(".planner-add"))requireSharedEditor(e)},true);
 $("#sharedLogin").addEventListener("click",async()=>{
  if(!sharedClient){sharedText("Supabase is not configured",true);return}
  const email=$("#sharedEmail").value.trim().toLowerCase();
@@ -329,7 +356,7 @@ save();render();startShared();
  $("#swreset").onclick=()=>{if(el()>0&&!confirm("Sessie terug op nul zetten? Je dagtotalen blijven bewaard."))return;commit();acc=0;startAt=null;mark=null;sv();draw()};
  $("#swh").onclick=e=>{const b=e.target.closest("[data-k]");if(!b)return;const k=b.dataset.k;if(!confirm("Studietijd van "+k+" verwijderen?"))return;delete log[k];sv();draw()};
  document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{
-  page=b.dataset.tab;$("#pgT").hidden=page!=="T";$("#pgS").hidden=page!=="S";
+  page=b.dataset.tab;$("#pgT").hidden=page!=="T";$("#pgS").hidden=page!=="S";$("#pgP").hidden=page!=="P";
   document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("on",x===b));
  });
  document.addEventListener("keydown",e=>{if(page==="S"&&e.code==="Space"&&e.target===document.body){e.preventDefault();$("#swgo").click()}});
