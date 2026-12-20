@@ -150,9 +150,16 @@ td select,td input[type=text],.note-cell{border-radius:5px}
 .planner-day-head{align-items:center;padding-bottom:9px;margin-bottom:10px;font-size:12px}
 .planner-day-head b{text-transform:uppercase;letter-spacing:.35px}
 .planner-tasks{gap:6px;margin-bottom:10px}
-.planner-task{padding:8px;border-radius:5px;background:var(--bg);box-shadow:none;transition:border-color .14s,background .14s}
-.planner-task:hover{transform:none;border-color:var(--mu);box-shadow:none}
-.planner-task input{accent-color:var(--ac)}
+.planner-task{display:grid;grid-template-columns:16px minmax(0,1fr) 24px;align-items:center;gap:8px;min-height:34px;padding:4px 6px;border:0;border-bottom:1px solid var(--bd);border-radius:3px;background:transparent;box-shadow:none;font-size:13px;transition:background .14s}
+.planner-task:last-child{border-bottom-color:transparent}
+.planner-task:hover{transform:none;border-color:var(--bd);box-shadow:none;background:var(--bg)}
+.planner-task input[type=checkbox]{appearance:none;-webkit-appearance:none;display:grid;place-content:center;width:16px;height:16px;margin:0;border:1px solid var(--mu);border-radius:4px;background:var(--card);cursor:pointer}
+.planner-task input[type=checkbox]:checked{border-color:var(--gn);background:var(--gn)}
+.planner-task input[type=checkbox]:checked:after{content:"";width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg);margin-top:-2px}
+.planner-task input[type=checkbox]:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.planner-task span{min-width:0;line-height:1.35}
+.planner-task .ic{display:grid;place-items:center;width:24px;height:24px;padding:0;border-radius:4px;opacity:.45;line-height:1}
+.planner-task .ic:hover,.planner-task:focus-within .ic{opacity:1}
 .planner-add input{min-height:34px;border-radius:5px}
 .planner-add button{min-width:34px;border-radius:5px;font-size:16px}
 @media(max-width:760px){.w{padding:16px 14px 40px}header{padding-bottom:12px}header h1{font-size:19px}.tabs{display:flex;width:100%}.tabs .btn{flex:1;padding:9px 4px}.planner-head{align-items:flex-start;flex-direction:column}.planner-nav{width:100%;justify-content:space-between}.planner-range{font-size:12px}.planner-days{min-width:940px}.swc{margin-top:16px;padding:32px 16px}.sh .pg{margin-left:0;width:100%}}
