@@ -42,8 +42,11 @@ td select[data-ch=st]{min-width:120px}
 .subchapter-summary{max-width:190px;margin-top:6px;color:var(--mu);font-size:11px}
 .subchapter-summary span{display:block;white-space:nowrap}
 .subchapter-summary .bar{height:4px;margin-top:4px}
-.subchapter-add{display:block;margin-top:5px;padding:0;border:0;background:none;color:var(--ac);font:inherit;font-size:11px;cursor:pointer}
-.subchapter-add:hover{text-decoration:underline}
+.subchapter-actions{display:flex;align-items:center;gap:10px;margin-top:6px}
+.subchapter-actions button{padding:0;border:0;background:none;font:inherit;font-size:11px;cursor:pointer}
+.subchapter-toggle{color:var(--tx)}
+.subchapter-add{color:var(--ac)}
+.subchapter-actions button:hover{text-decoration:underline}
 .subchapter-row td{background:var(--bg)}
 .subchapter-row td:first-child{padding-left:32px;border-left:2px solid var(--bd)}
 .hierarchy-tag{display:block;margin-bottom:2px;color:var(--mu);font-size:9px;font-weight:650;letter-spacing:.6px;text-transform:uppercase}
@@ -225,7 +228,7 @@ const $=s=>document.querySelector(s),uid=()=>Math.random().toString(36).slice(2,
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const mkC=(n,o={})=>Object.assign({id:uid(),name:n,desc:"",prio:false,n:0,nd:false,t:0,td:false,e:0,ed:false,r:0,rd:false,st:0,x:{},notes:"",concepts:"",unclear:"",questions:"",last:"",next:"",subchapters:[]},o);
-const normC=(c,withSubs=true)=>mkC(c.name,Object.assign({},c,{id:c.id||uid(),x:(c.x&&typeof c.x==="object")?c.x:{},subchapters:withSubs&&Array.isArray(c.subchapters)?c.subchapters.filter(child=>child&&typeof child.name==="string").map(child=>normC(child,false)):[]}));
+const normC=(c,withSubs=true)=>mkC(c.name,Object.assign({},c,{id:c.id||uid(),x:(c.x&&typeof c.x==="object")?c.x:{},subchaptersCollapsed:withSubs&&!!c.subchaptersCollapsed,subchapters:withSubs&&Array.isArray(c.subchapters)?c.subchapters.filter(child=>child&&typeof child.name==="string").map(child=>normC(child,false)):[]}));
 const mkS=(n,cs=[])=>({id:uid(),name:n,exam:"",collapsed:false,cols:[],hidden:[],chapters:cs.map(c=>mkC(c))});
 const ST={"JAVA":"00011001000011000","C#":"011000"},GP="11111000010010000";
 const seed=()=>({subjects:Object.entries(SEED).map(([n,c])=>{const s=mkS(n,c);(ST[n]||"").split("").forEach((d,i)=>{s.chapters[i].st=+d});if(n==="JAVA"){const k={id:uid(),name:"GroeiProject",type:"checkbox"};s.cols.push(k);s.chapters.forEach((c,i)=>{c.x[k.id]=GP[i]==="1"})}return s}),planner:{}});
@@ -278,7 +281,7 @@ function xcell(k,c){const v=c.x[k.id];if(k.type==="checkbox")return`<input type=
 const fitNote=t=>{t.style.height="auto";t.style.height=t.scrollHeight+"px"};
 const thead=s=>"<tr><th>Chapter</th>"+vis(s).map(b=>`<th${CK.includes(b[0])?' class="cc"':""}>${b[1]}</th>`).join("")+s.cols.map(k=>`<th${k.type==="checkbox"?' class="cc"':""}>${esc(k.name)}</th>`).join("")+"<th>Actions</th></tr>";
 function dataCells(s,c,aggregate=false){return vis(s).map(b=>`<td${CK.includes(b[0])?' class="cc"':""}>${b[0]==="st"&&aggregate&&c.subchapters.length?`<div class="chapter-progress" aria-label="${Math.round(chapterProgress(c)*100)} percent complete"><div class="bar"><i style="width:${Math.round(chapterProgress(c)*100)}%"></i></div><span>${Math.round(chapterProgress(c)*100)}%</span></div>`:b[2](c)}</td>`).join("")+s.cols.map(k=>`<td${k.type==="checkbox"?' class="cc"':""}>${xcell(k,c)}</td>`).join("")}
-function row(s,c){const done=c.subchapters.filter(child=>child.st===2).length,total=c.subchapters.length;return`<tr data-s data-c="${c.id}"><td class="chapter-name-cell"><button class="lnk" data-a="open">${esc(c.name)}</button>${due(c)?'<span class="bd bw">revision due</span>':""}${c.desc?`<div class="chapter-description">${esc(c.desc)}</div>`:""}${total?`<div class="subchapter-summary"><span>${done} of ${total} subchapters · ${Math.round(chapterProgress(c)*100)}%</span><div class="bar"><i style="width:${Math.round(chapterProgress(c)*100)}%"></i></div></div>`:""}<button class="subchapter-add" type="button" data-a="addSubC">+ Add subchapter</button></td>${dataCells(s,c,true)}<td class="ac"><button class="ic" data-a="open" title="Edit">✎</button><button class="ic" data-a="delC" title="Delete chapter">🗑</button></td></tr>`}
+function row(s,c){const done=c.subchapters.filter(child=>child.st===2).length,total=c.subchapters.length;return`<tr data-s data-c="${c.id}"><td class="chapter-name-cell"><button class="lnk" data-a="open">${esc(c.name)}</button>${due(c)?'<span class="bd bw">revision due</span>':""}${c.desc?`<div class="chapter-description">${esc(c.desc)}</div>`:""}${total?`<div class="subchapter-summary"><span>${done} of ${total} subchapters · ${Math.round(chapterProgress(c)*100)}%</span><div class="bar"><i style="width:${Math.round(chapterProgress(c)*100)}%"></i></div></div>`:""}<div class="subchapter-actions">${total?`<button class="subchapter-toggle" type="button" data-a="toggleSubCs" aria-expanded="${c.subchaptersCollapsed?"false":"true"}">${c.subchaptersCollapsed?"▸":"▾"} ${c.subchaptersCollapsed?"Show":"Hide"} subchapters (${total})</button>`:""}<button class="subchapter-add" type="button" data-a="addSubC">+ Add subchapter</button></div></td>${dataCells(s,c,true)}<td class="ac"><button class="ic" data-a="open" title="Edit">✎</button><button class="ic" data-a="delC" title="Delete chapter">🗑</button></td></tr>`}
 function subchapterRow(s,parent,c){return`<tr class="subchapter-row" data-s data-c="${parent.id}" data-sub-c="${c.id}"><td class="chapter-name-cell"><span class="hierarchy-tag">Subchapter</span><button class="lnk" data-a="open">${esc(c.name)}</button>${due(c)?'<span class="bd bw">revision due</span>':""}${c.desc?`<div class="chapter-description">${esc(c.desc)}</div>`:""}</td>${dataCells(s,c)}<td class="ac"><button class="ic" data-a="open" title="Edit subchapter">✎</button><button class="ic" data-a="delSubC" title="Delete subchapter">🗑</button></td></tr>`}
 let curS=null;function colMgr(s){curS=s;modal(`<h2>Columns · ${esc(s.name)}</h2><p style="color:var(--mu);margin:0">These columns apply only to this subject.</p><label class="fl">Built-in columns (show / hide)</label>${BC.map(([k,l])=>`<label class="ck"><input type="checkbox" data-hc="${k}"${s.hidden.includes(k)?"":" checked"}> ${l}</label>`).join("")}
 <label class="fl">Custom columns</label>${s.cols.length?s.cols.map(k=>`<div class="ck" style="justify-content:space-between"><span>${esc(k.name)} <span class="bd b1">${k.type}</span></span><button class="btn d" data-a="delCol" data-id="${k.id}">Delete</button></div>`).join(""):'<div style="color:var(--mu)">None yet</div>'}
@@ -294,7 +297,7 @@ function render(){
   h+=`<section class="card sub" data-sid="${s.id}"><div class="sh" data-a="tog"><span class="t" data-a="tog">${s.collapsed&&!filt?"▸":"▾"} ${esc(s.name)}</span><span class="m">${s.chapters.length} chapter${s.chapters.length===1?"":"s"}</span>${ex}
   <div class="pg"><div class="bar"><i style="width:${pct(s)}%"></i></div><b>${pct(s)}%</b></div>
   <button class="btn" data-a="addC">+ Add Chapter</button><button class="btn" data-a="cols">⊞ Columns</button><button class="ic" data-a="editS" title="Edit subject">✎</button><button class="ic" data-a="delS" title="Delete subject">🗑</button></div>`;
-  if(!s.collapsed||filt)h+=cs.length?`<div class="tw"><table><thead>${thead(s)}</thead><tbody>${cs.map(c=>row(s,c)+c.subchapters.filter(child=>!filt||match(child,s,q,f)).map(child=>subchapterRow(s,c,child)).join("")).join("")}</tbody></table></div>`:'<div class="empty">No chapters yet. Click “+ Add Chapter”.</div>';
+  if(!s.collapsed||filt)h+=cs.length?`<div class="tw"><table><thead>${thead(s)}</thead><tbody>${cs.map(c=>row(s,c)+(!c.subchaptersCollapsed||filt?c.subchapters.filter(child=>!filt||match(child,s,q,f)).map(child=>subchapterRow(s,c,child)).join(""):"")).join("")}</tbody></table></div>`:'<div class="empty">No chapters yet. Click “+ Add Chapter”.</div>';
   h+="</section>";
  }
  $("#subs").innerHTML=h||`<div class="card empty">${filt?"No chapters match your search/filter.":"No subjects yet. Click “+ Add Subject”."}</div>`;
@@ -339,7 +342,7 @@ document.addEventListener("click",e=>{
   case"cols":colMgr(s);break;
   case"addCol":{const n=$("#cn").value.trim();if(!n){$("#cn").focus();break}curS.cols.push({id:uid(),name:n,type:$("#ct").value});save();colMgr(curS);break}
   case"delCol":{const cs=curS,k=cs.cols.find(x=>x.id===b.dataset.id);confirmBox(`Delete column “${k.name}” from ${cs.name} and all data entered in it?`,()=>{cs.cols=cs.cols.filter(x=>x!==k);cs.chapters.forEach(c=>{delete c.x[k.id];c.subchapters.forEach(child=>delete child.x[k.id])});save();setTimeout(()=>colMgr(cs),0)});break}
-  case"addS":subjForm();break;case"editS":subjForm(s);break;case"addC":chapForm(s);break;case"addSubC":subchapForm(c);break;
+  case"addS":subjForm();break;case"editS":subjForm(s);break;case"addC":chapForm(s);break;case"addSubC":subchapForm(c);break;case"toggleSubCs":c.subchaptersCollapsed=!c.subchaptersCollapsed;save();render();break;
   case"tog":s.collapsed=!s.collapsed;save();render();break;
   case"delS":confirmBox(`Delete subject “${s.name}” and all ${s.chapters.length} of its chapters? This cannot be undone.`,()=>{S.subjects=S.subjects.filter(x=>x!==s);save()});break;
   case"delC":confirmBox(`Delete chapter “${c.name}”${c.subchapters.length?` and its ${c.subchapters.length} subchapter${c.subchapters.length===1?"":"s"}`:""}?`,()=>{s.chapters=s.chapters.filter(x=>x!==c);save()});break;
@@ -427,7 +430,7 @@ function requireSharedEditor(e){
  if(sharedUser)return true;
  e.preventDefault();e.stopImmediatePropagation();sharedText("Sign in with an allow-listed email to edit",true);$("#sharedEmail").focus();return false;
 }
-const writeActions=["addS","editS","addC","addSubC","cols","addCol","delCol","tog","delS","delC","delSubC","delPlan","togglePlanPriority","open","reset","import"];
+const writeActions=["addS","editS","addC","addSubC","toggleSubCs","cols","addCol","delCol","tog","delS","delC","delSubC","delPlan","togglePlanPriority","open","reset","import"];
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b&&writeActions.includes(b.dataset.a))requireSharedEditor(e)},true);
 document.addEventListener("change",e=>{if(e.target.dataset.ch||e.target.dataset.x||e.target.id==="msub")requireSharedEditor(e)},true);
 document.addEventListener("change",e=>{if(e.target.matches("[data-plan-done]"))requireSharedEditor(e)},true);
