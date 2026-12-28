@@ -33,9 +33,25 @@ textarea{resize:vertical;min-height:70px}
 th{font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--mu);text-align:left;padding:8px 10px;font-weight:600;background:var(--bg)}
 td{padding:7px 10px;border-top:1px solid var(--bd);vertical-align:middle}tr:hover td{background:var(--bg)}
 td select{padding:3px 6px;font-size:13px}td input[type=checkbox]{width:16px;height:16px;accent-color:var(--gn)}
-tr[data-c]{cursor:grab}tr[data-c] input[type=text]{cursor:text}tr.dg{opacity:.4}tr.ot td{box-shadow:inset 0 2px var(--ac)}tr.ob td{box-shadow:inset 0 -2px var(--ac)}
+tr[data-c]:not([data-sub-c]){cursor:grab}tr[data-c] input[type=text]{cursor:text}tr.subchapter-row{cursor:default}tr.dg{opacity:.4}tr.ot td{box-shadow:inset 0 2px var(--ac)}tr.ob td{box-shadow:inset 0 -2px var(--ac)}
 .cc{text-align:center}.lnk{background:none;border:0;padding:0;cursor:pointer;text-align:left;font-weight:550}.lnk:hover{color:var(--ac)}
 .bd{display:inline-block;border-radius:99px;padding:1px 8px;font-size:11.5px;margin-left:4px;white-space:nowrap}
+.chapter-name-cell{min-width:190px}
+td select[data-ch=st]{min-width:120px}
+.chapter-description{margin-top:2px;color:var(--mu);font-size:12px}
+.subchapter-summary{max-width:190px;margin-top:6px;color:var(--mu);font-size:11px}
+.subchapter-summary span{display:block;white-space:nowrap}
+.subchapter-summary .bar{height:4px;margin-top:4px}
+.subchapter-add{display:block;margin-top:5px;padding:0;border:0;background:none;color:var(--ac);font:inherit;font-size:11px;cursor:pointer}
+.subchapter-add:hover{text-decoration:underline}
+.subchapter-row td{background:var(--bg)}
+.subchapter-row td:first-child{padding-left:32px;border-left:2px solid var(--bd)}
+.hierarchy-tag{display:block;margin-bottom:2px;color:var(--mu);font-size:9px;font-weight:650;letter-spacing:.6px;text-transform:uppercase}
+.chapter-progress{display:flex;align-items:center;gap:6px;min-width:72px}
+.chapter-progress .bar{flex:1;height:5px;min-width:28px}
+.chapter-progress span{min-width:30px;color:var(--mu);font-size:11px;font-variant-numeric:tabular-nums}
+.subchapter-parent{margin-top:8px;padding:8px 10px;border-left:2px solid var(--ac);background:var(--bg);color:var(--mu);font-size:12px}
+.subchapter-parent strong{color:var(--tx);font-weight:550}
 .b0{background:var(--rdb);color:var(--rd)}.b1{background:var(--blb);color:var(--bl)}.b2{background:var(--gnb);color:var(--gn)}.bw{background:var(--amb);color:var(--am)}
 select.s0{background:var(--rdb);color:var(--rd)}select.s1{background:var(--blb);color:var(--bl)}select.s2{background:var(--gnb);color:var(--gn)}
 .ac{white-space:nowrap}.empty{padding:20px;text-align:center;color:var(--mu)}
@@ -208,13 +224,14 @@ const SEED={"JAVA":["Herhaling","Generics","Documenteren","Annotations","Reflect
 const $=s=>document.querySelector(s),uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
-const mkC=(n,o={})=>Object.assign({id:uid(),name:n,desc:"",prio:false,n:0,nd:false,t:0,td:false,e:0,ed:false,r:0,rd:false,st:0,x:{},notes:"",concepts:"",unclear:"",questions:"",last:"",next:""},o);
+const mkC=(n,o={})=>Object.assign({id:uid(),name:n,desc:"",prio:false,n:0,nd:false,t:0,td:false,e:0,ed:false,r:0,rd:false,st:0,x:{},notes:"",concepts:"",unclear:"",questions:"",last:"",next:"",subchapters:[]},o);
+const normC=(c,withSubs=true)=>mkC(c.name,Object.assign({},c,{id:c.id||uid(),x:(c.x&&typeof c.x==="object")?c.x:{},subchapters:withSubs&&Array.isArray(c.subchapters)?c.subchapters.filter(child=>child&&typeof child.name==="string").map(child=>normC(child,false)):[]}));
 const mkS=(n,cs=[])=>({id:uid(),name:n,exam:"",collapsed:false,cols:[],hidden:[],chapters:cs.map(c=>mkC(c))});
 const ST={"JAVA":"00011001000011000","C#":"011000"},GP="11111000010010000";
 const seed=()=>({subjects:Object.entries(SEED).map(([n,c])=>{const s=mkS(n,c);(ST[n]||"").split("").forEach((d,i)=>{s.chapters[i].st=+d});if(n==="JAVA"){const k={id:uid(),name:"GroeiProject",type:"checkbox"};s.cols.push(k);s.chapters.forEach((c,i)=>{c.x[k.id]=GP[i]==="1"})}return s}),planner:{}});
 function valid(d){return d&&Array.isArray(d.subjects)&&d.subjects.every(s=>s&&typeof s.name==="string"&&Array.isArray(s.chapters)&&s.chapters.every(c=>c&&typeof c.name==="string"))}
 const okCols=a=>Array.isArray(a)?a.filter(c=>c&&c.id&&typeof c.name==="string"&&["text","checkbox","progress"].includes(c.type)).map(c=>({id:c.id,name:c.name,type:c.type})):[];
-function norm(d){const gc=okCols(d.cols),gh=Array.isArray(d.hidden)?d.hidden:[],planner={};if(d.planner&&typeof d.planner==="object"&&!Array.isArray(d.planner)){Object.entries(d.planner).forEach(([date,tasks])=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Array.isArray(tasks))return;planner[date]=tasks.filter(t=>t&&typeof t.title==="string").map(t=>({id:t.id||uid(),title:t.title,done:!!t.done,priority:!!t.priority}))})}return{subjects:d.subjects.map(s=>({id:s.id||uid(),name:s.name,exam:s.exam||"",collapsed:!!s.collapsed,cols:Array.isArray(s.cols)?okCols(s.cols):gc.map(c=>({...c})),hidden:Array.isArray(s.hidden)?s.hidden:[...gh],chapters:s.chapters.map(c=>mkC(c.name,Object.assign({},c,{id:c.id||uid(),x:(c.x&&typeof c.x==="object")?c.x:{}})))})),planner}}
+function norm(d){const gc=okCols(d.cols),gh=Array.isArray(d.hidden)?d.hidden:[],planner={};if(d.planner&&typeof d.planner==="object"&&!Array.isArray(d.planner)){Object.entries(d.planner).forEach(([date,tasks])=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Array.isArray(tasks))return;planner[date]=tasks.filter(t=>t&&typeof t.title==="string").map(t=>({id:t.id||uid(),title:t.title,done:!!t.done,priority:!!t.priority}))})}return{subjects:d.subjects.map(s=>({id:s.id||uid(),name:s.name,exam:s.exam||"",collapsed:!!s.collapsed,cols:Array.isArray(s.cols)?okCols(s.cols):gc.map(c=>({...c})),hidden:Array.isArray(s.hidden)?s.hidden:[...gh],chapters:s.chapters.map(c=>normC(c))})),planner}}
 let S,noStore=false;
 try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);if(valid(d))S=norm(d)}}catch(e){noStore=true}
 if(!S)S=seed();
@@ -222,14 +239,18 @@ let theme="light";try{theme=localStorage.getItem(TK)||"light"}catch(e){}
 document.documentElement.dataset.theme=theme;if(noStore)$("#warn").style.display="block";
 function save(){const sv=$("#sv");try{localStorage.setItem(KEY,JSON.stringify(S));sv.className="";sv.textContent="✓ Saved "+new Date().toLocaleTimeString()}catch(e){sv.className="er";sv.textContent="⚠ Not saved (storage unavailable)";$("#warn").style.display="block"}}
 const fS=id=>S.subjects.find(s=>s.id===id),fC=(s,id)=>s.chapters.find(c=>c.id===id);
-const pct=s=>s.chapters.length?Math.round(s.chapters.filter(c=>c.st===2).length/s.chapters.length*100):0;
+const fSubC=(c,id)=>c.subchapters.find(child=>child.id===id);
+const chapterProgress=c=>c.subchapters.length?c.subchapters.filter(child=>child.st===2).length/c.subchapters.length:(c.st===2?1:0);
+const pct=s=>s.chapters.length?Math.round(s.chapters.reduce((total,c)=>total+chapterProgress(c),0)/s.chapters.length*100):0;
 const days=s=>s.exam?Math.round((new Date(s.exam+"T00:00")-new Date(today()+"T00:00"))/864e5):null;
 const due=c=>c.next&&c.next<=today()&&c.st!==2||(c.next&&c.next<=today()&&!c.rd);
 function match(c,s,q,f){
- if(q&&!(c.name.toLowerCase().includes(q)||s.name.toLowerCase().includes(q)))return false;
- switch(f){case"0":case"1":case"2":return c.st===+f;case"nn":return!c.nd;case"ne":return!c.ed;case"rp":return!c.rd}return true}
+ if(q&&!(c.name.toLowerCase().includes(q)||s.name.toLowerCase().includes(q)||c.subchapters.some(child=>child.name.toLowerCase().includes(q))))return false;
+ const state=c.subchapters.length?(chapterProgress(c)===1?2:(chapterProgress(c)>0||c.subchapters.some(child=>child.st===1)?1:0)):c.st;
+ switch(f){case"0":case"1":case"2":return state===+f;case"nn":return!c.nd;case"ne":return!c.ed;case"rp":return!c.rd}return true}
 function dash(){
- const all=S.subjects.flatMap(s=>s.chapters.map(c=>({s,c}))),T=all.length,cnt=k=>all.filter(x=>x.c.st===k).length,p=T?Math.round(cnt(2)/T*100):0;
+ const all=S.subjects.flatMap(s=>s.chapters.map(c=>({s,c}))),T=all.length,p=T?Math.round(all.reduce((total,x)=>total+chapterProgress(x.c),0)/T*100):0;
+ const cnt=k=>all.filter(({c})=>{const progress=chapterProgress(c),inProgress=c.subchapters.length?c.subchapters.some(child=>child.st===1):c.st===1;return k===2?progress===1:k===1?(progress>0&&progress<1)||inProgress:progress===0&&!inProgress}).length;
  $("#stats").innerHTML=[["Total Subjects",S.subjects.length],["Total Chapters",T],["Completed",cnt(2)],["In Progress",cnt(1)],["Not Started",cnt(0)],["Completion",p+"%"]].map(([l,v])=>`<div class="card st"><b>${v}</b><span>${l}</span></div>`).join("");
  $("#ob").style.width=p+"%";
  $("#sps").innerHTML=S.subjects.map(s=>`<div class="sp"><span>${esc(s.name)}</span><div class="bar"><i style="width:${pct(s)}%"></i></div><em>${pct(s)}%</em></div>`).join("")||'<div class="empty">No subjects yet</div>';
@@ -256,8 +277,9 @@ const CK=["nd","ed"];const vis=s=>BC.filter(b=>!s.hidden.includes(b[0]));
 function xcell(k,c){const v=c.x[k.id];if(k.type==="checkbox")return`<input type="checkbox" data-x="${k.id}"${v?" checked":""}>`;if(k.type==="progress")return`<select class="s${v|0}" data-x="${k.id}">${PL.map((l,i)=>`<option value="${i}"${i===(v|0)?" selected":""}>${l}</option>`).join("")}</select>`;return`<textarea class="note-cell" data-x="${k.id}" rows="2">${esc(v||"")}</textarea>`}
 const fitNote=t=>{t.style.height="auto";t.style.height=t.scrollHeight+"px"};
 const thead=s=>"<tr><th>Chapter</th>"+vis(s).map(b=>`<th${CK.includes(b[0])?' class="cc"':""}>${b[1]}</th>`).join("")+s.cols.map(k=>`<th${k.type==="checkbox"?' class="cc"':""}>${esc(k.name)}</th>`).join("")+"<th>Actions</th></tr>";
-function row(s,c,i,n){return`<tr data-s data-c="${c.id}"><td><button class="lnk" data-a="open">${esc(c.name)}</button>${due(c)?'<span class="bd bw">revision due</span>':""}${c.desc?`<div style="color:var(--mu);font-size:12px">${esc(c.desc)}</div>`:""}</td>${vis(s).map(b=>`<td${CK.includes(b[0])?' class="cc"':""}>`+b[2](c)+"</td>").join("")}${s.cols.map(k=>`<td${k.type==="checkbox"?' class="cc"':""}>`+xcell(k,c)+"</td>").join("")}
-<td class="ac"><button class="ic" data-a="open" title="Edit">✎</button><button class="ic" data-a="delC" title="Delete">🗑</button></td></tr>`}
+function dataCells(s,c,aggregate=false){return vis(s).map(b=>`<td${CK.includes(b[0])?' class="cc"':""}>${b[0]==="st"&&aggregate&&c.subchapters.length?`<div class="chapter-progress" aria-label="${Math.round(chapterProgress(c)*100)} percent complete"><div class="bar"><i style="width:${Math.round(chapterProgress(c)*100)}%"></i></div><span>${Math.round(chapterProgress(c)*100)}%</span></div>`:b[2](c)}</td>`).join("")+s.cols.map(k=>`<td${k.type==="checkbox"?' class="cc"':""}>${xcell(k,c)}</td>`).join("")}
+function row(s,c){const done=c.subchapters.filter(child=>child.st===2).length,total=c.subchapters.length;return`<tr data-s data-c="${c.id}"><td class="chapter-name-cell"><button class="lnk" data-a="open">${esc(c.name)}</button>${due(c)?'<span class="bd bw">revision due</span>':""}${c.desc?`<div class="chapter-description">${esc(c.desc)}</div>`:""}${total?`<div class="subchapter-summary"><span>${done} of ${total} subchapters · ${Math.round(chapterProgress(c)*100)}%</span><div class="bar"><i style="width:${Math.round(chapterProgress(c)*100)}%"></i></div></div>`:""}<button class="subchapter-add" type="button" data-a="addSubC">+ Add subchapter</button></td>${dataCells(s,c,true)}<td class="ac"><button class="ic" data-a="open" title="Edit">✎</button><button class="ic" data-a="delC" title="Delete chapter">🗑</button></td></tr>`}
+function subchapterRow(s,parent,c){return`<tr class="subchapter-row" data-s data-c="${parent.id}" data-sub-c="${c.id}"><td class="chapter-name-cell"><span class="hierarchy-tag">Subchapter</span><button class="lnk" data-a="open">${esc(c.name)}</button>${due(c)?'<span class="bd bw">revision due</span>':""}${c.desc?`<div class="chapter-description">${esc(c.desc)}</div>`:""}</td>${dataCells(s,c)}<td class="ac"><button class="ic" data-a="open" title="Edit subchapter">✎</button><button class="ic" data-a="delSubC" title="Delete subchapter">🗑</button></td></tr>`}
 let curS=null;function colMgr(s){curS=s;modal(`<h2>Columns · ${esc(s.name)}</h2><p style="color:var(--mu);margin:0">These columns apply only to this subject.</p><label class="fl">Built-in columns (show / hide)</label>${BC.map(([k,l])=>`<label class="ck"><input type="checkbox" data-hc="${k}"${s.hidden.includes(k)?"":" checked"}> ${l}</label>`).join("")}
 <label class="fl">Custom columns</label>${s.cols.length?s.cols.map(k=>`<div class="ck" style="justify-content:space-between"><span>${esc(k.name)} <span class="bd b1">${k.type}</span></span><button class="btn d" data-a="delCol" data-id="${k.id}">Delete</button></div>`).join(""):'<div style="color:var(--mu)">None yet</div>'}
 <label class="fl">Add a column</label><div class="g2"><input type="text" id="cn" placeholder="Column name"><select id="ct"><option value="text">Text</option><option value="checkbox">Checkbox</option><option value="progress">Progress (3 states)</option></select></div>
@@ -267,12 +289,12 @@ function render(){
  const y=scrollY,q=$("#q").value.trim().toLowerCase(),f=$("#f").value,filt=q||f!=="all";dash();
  let h="";
  for(const s of S.subjects){
-  const cs=s.chapters.filter(c=>match(c,s,q,f));if(filt&&!cs.length)continue;
+  const cs=s.chapters.filter(c=>match(c,s,q,f)||c.subchapters.some(child=>match(child,s,q,f)));if(filt&&!cs.length)continue;
   const d=days(s),ex=s.exam?`<span class="bd ${d!==null&&d<0?"b2":d<=14?"b0":d<=30?"bw":"b1"}">📅 ${d<0?"exam passed":d===0?"exam today":d+" day"+(d===1?"":"s")+" left"}</span>`:"";
   h+=`<section class="card sub" data-sid="${s.id}"><div class="sh" data-a="tog"><span class="t" data-a="tog">${s.collapsed&&!filt?"▸":"▾"} ${esc(s.name)}</span><span class="m">${s.chapters.length} chapter${s.chapters.length===1?"":"s"}</span>${ex}
   <div class="pg"><div class="bar"><i style="width:${pct(s)}%"></i></div><b>${pct(s)}%</b></div>
   <button class="btn" data-a="addC">+ Add Chapter</button><button class="btn" data-a="cols">⊞ Columns</button><button class="ic" data-a="editS" title="Edit subject">✎</button><button class="ic" data-a="delS" title="Delete subject">🗑</button></div>`;
-  if(!s.collapsed||filt)h+=cs.length?`<div class="tw"><table><thead>${thead(s)}</thead><tbody>${cs.map(c=>row(s,c,s.chapters.indexOf(c),s.chapters.length)).join("")}</tbody></table></div>`:'<div class="empty">No chapters yet. Click “+ Add Chapter”.</div>';
+  if(!s.collapsed||filt)h+=cs.length?`<div class="tw"><table><thead>${thead(s)}</thead><tbody>${cs.map(c=>row(s,c)+c.subchapters.filter(child=>!filt||match(child,s,q,f)).map(child=>subchapterRow(s,c,child)).join("")).join("")}</tbody></table></div>`:'<div class="empty">No chapters yet. Click “+ Add Chapter”.</div>';
   h+="</section>";
  }
  $("#subs").innerHTML=h||`<div class="card empty">${filt?"No chapters match your search/filter.":"No subjects yet. Click “+ Add Subject”."}</div>`;
@@ -290,14 +312,15 @@ function subjForm(s){modal(`<h2>${s?"Edit":"Add"} subject</h2><label class="fl">
  $("#mo")._ok=()=>{const n=$("#mn").value.trim();if(!n){$("#mn").focus();return false}if(s){s.name=n;s.exam=$("#md").value}else S.subjects.push(Object.assign(mkS(n),{exam:$("#md").value}));save();}}
 function chapForm(s){modal(`<h2>Add chapter to ${esc(s.name)}</h2><label class="fl">Chapter name</label><input type="text" id="mn"><label class="fl">Description (optional)</label><input type="text" id="md"><div class="ft"><button class="btn" data-a="x">Cancel</button><button class="btn p" data-a="ok">Create chapter</button></div>`);
  $("#mo")._ok=()=>{const n=$("#mn").value.trim();if(!n){$("#mn").focus();return false}s.chapters.push(mkC(n,{desc:$("#md").value.trim()}));s.collapsed=false;save();}}
-function detail(s,c){
+function subchapForm(parent){modal(`<h2>Add subchapter to ${esc(parent.name)}</h2><label class="fl">Subchapter name</label><input type="text" id="mn"><label class="fl">Description (optional)</label><input type="text" id="md"><div class="ft"><button class="btn" data-a="x">Cancel</button><button class="btn p" data-a="ok">Create subchapter</button></div>`);
+ $("#mo")._ok=()=>{const n=$("#mn").value.trim();if(!n){$("#mn").focus();return false}parent.subchapters.push(mkC(n,{desc:$("#md").value.trim()}));save();}}
+function detail(s,c,parent=null){
  const ck=(f,l)=>`<label class="ck"><input type="checkbox" data-f="${f}"${c[f]?" checked":""}> ${l}</label>`,ta=(f,l)=>`<label class="fl">${l}</label><textarea data-f="${f}">${esc(c[f])}</textarea>`;
- modal(`<h2>Chapter details <span style="font-size:12px;color:var(--mu);font-weight:400;float:right" id="ms">auto-saves</span></h2>
- <label class="fl">Chapter name</label><input type="text" data-f="name" value="${esc(c.name)}"><label class="fl">Description</label><input type="text" data-f="desc" value="${esc(c.desc)}">
- <div><div><label class="fl">Subject</label><select id="msub">${S.subjects.map(x=>`<option value="${x.id}"${x===s?" selected":""}>${esc(x.name)}</option>`).join("")}</select></div>
- </div>
+ modal(`<h2>${parent?"Subchapter":"Chapter"} details <span style="font-size:12px;color:var(--mu);font-weight:400;float:right" id="ms">auto-saves</span></h2>
+ <label class="fl">${parent?"Subchapter":"Chapter"} name</label><input type="text" data-f="name" value="${esc(c.name)}"><label class="fl">Description</label><input type="text" data-f="desc" value="${esc(c.desc)}">
+ ${parent?`<div class="subchapter-parent">Part of <strong>${esc(parent.name)}</strong></div>`:`<div><label class="fl">Subject</label><select id="msub">${S.subjects.map(x=>`<option value="${x.id}"${x===s?" selected":""}>${esc(x.name)}</option>`).join("")}</select></div>`}
  <label class="fl">Study progress</label><div class="g2"><div>${ck("nd","Notes completed")}${ck("td","Theory completed")}</div><div>${ck("ed","Exercises completed")}${ck("rd","Revision completed")}</div></div>
- <label class="fl">Overall chapter status</label><select data-f="st">${SL.map((l,k)=>`<option value="${k}"${k===c.st?" selected":""}>${l}</option>`).join("")}</select>
+ <label class="fl">Overall ${parent?"subchapter":"chapter"} status</label><select data-f="st">${SL.map((l,k)=>`<option value="${k}"${k===c.st?" selected":""}>${l}</option>`).join("")}</select>
  ${ta("notes","Personal notes")}${ta("concepts","Important concepts")}${ta("unclear","Topics I don't understand yet")}${ta("questions","Questions to revisit")}
  <div class="g2"><div><label class="fl">Last studied</label><input type="date" data-f="last" value="${c.last}"></div><div><label class="fl">Next revision</label><input type="date" data-f="next" value="${c.next}"></div></div>
  <div class="ft"><button class="btn p" data-a="x">Done</button></div>`);
@@ -305,24 +328,25 @@ function detail(s,c){
  const upd=e=>{const t=e.target,f=t.dataset.f;if(!f)return;let v=t.type==="checkbox"?t.checked:t.value;
   if(f==="st")v=+v;if(f==="name"&&!v.trim())return;c[f]=v;
   if(["nd","td","ed","rd"].includes(f)){const p=f[0];c[p]=v?2:(c[p]===2?1:c[p])}save()};
- m.oninput=upd;m.onchange=e=>{if(e.target.id==="msub"){const ns=fS(e.target.value);if(ns&&ns!==s){s.chapters=s.chapters.filter(x=>x!==c);ns.chapters.push(c);s=ns;save()}return}upd(e)};
+ m.oninput=upd;m.onchange=e=>{if(e.target.id==="msub"&&!parent){const ns=fS(e.target.value);if(ns&&ns!==s){s.chapters=s.chapters.filter(x=>x!==c);ns.chapters.push(c);s=ns;save()}return}upd(e)};
  m._c=()=>{m.oninput=m.onchange=null};
 }
 /* actions */
 document.addEventListener("click",e=>{
- const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,sec=b.closest("[data-sid]"),s=sec&&fS(sec.dataset.sid),tr=b.closest("tr"),c=s&&tr&&fC(s,tr.dataset.c);
+ const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,sec=b.closest("[data-sid]"),s=sec&&fS(sec.dataset.sid),tr=b.closest("tr"),parent=s&&tr&&tr.dataset.subC&&fC(s,tr.dataset.c),c=parent?fSubC(parent,tr.dataset.subC):s&&tr&&fC(s,tr.dataset.c);
  switch(a){
   case"theme":theme=theme==="dark"?"light":"dark";document.documentElement.dataset.theme=theme;try{localStorage.setItem(TK,theme)}catch(_){}break;
   case"cols":colMgr(s);break;
   case"addCol":{const n=$("#cn").value.trim();if(!n){$("#cn").focus();break}curS.cols.push({id:uid(),name:n,type:$("#ct").value});save();colMgr(curS);break}
-  case"delCol":{const cs=curS,k=cs.cols.find(x=>x.id===b.dataset.id);confirmBox(`Delete column “${k.name}” from ${cs.name} and all data entered in it?`,()=>{cs.cols=cs.cols.filter(x=>x!==k);cs.chapters.forEach(c=>{delete c.x[k.id]});save();setTimeout(()=>colMgr(cs),0)});break}
-  case"addS":subjForm();break;case"editS":subjForm(s);break;case"addC":chapForm(s);break;
+  case"delCol":{const cs=curS,k=cs.cols.find(x=>x.id===b.dataset.id);confirmBox(`Delete column “${k.name}” from ${cs.name} and all data entered in it?`,()=>{cs.cols=cs.cols.filter(x=>x!==k);cs.chapters.forEach(c=>{delete c.x[k.id];c.subchapters.forEach(child=>delete child.x[k.id])});save();setTimeout(()=>colMgr(cs),0)});break}
+  case"addS":subjForm();break;case"editS":subjForm(s);break;case"addC":chapForm(s);break;case"addSubC":subchapForm(c);break;
   case"tog":s.collapsed=!s.collapsed;save();render();break;
   case"delS":confirmBox(`Delete subject “${s.name}” and all ${s.chapters.length} of its chapters? This cannot be undone.`,()=>{S.subjects=S.subjects.filter(x=>x!==s);save()});break;
-  case"delC":confirmBox(`Delete chapter “${c.name}”?`,()=>{s.chapters=s.chapters.filter(x=>x!==c);save()});break;
+  case"delC":confirmBox(`Delete chapter “${c.name}”${c.subchapters.length?` and its ${c.subchapters.length} subchapter${c.subchapters.length===1?"":"s"}`:""}?`,()=>{s.chapters=s.chapters.filter(x=>x!==c);save()});break;
+  case"delSubC":confirmBox(`Delete subchapter “${c.name}”?`,()=>{parent.subchapters=parent.subchapters.filter(child=>child!==c);save()});break;
   case"delPlan":{const day=b.closest("[data-plan-date]");S.planner[day.dataset.planDate]=(S.planner[day.dataset.planDate]||[]).filter(task=>task.id!==b.closest("[data-plan-item]").dataset.planItem);save();renderPlanner();break}
   case"togglePlanPriority":{const day=b.closest("[data-plan-date]"),task=(S.planner[day.dataset.planDate]||[]).find(item=>item.id===b.closest("[data-plan-item]").dataset.planItem);if(task){task.priority=!task.priority;save();renderPlanner()}break}
-  case"open":detail(s,c);break;
+  case"open":detail(s,c,parent);break;
   case"reset":confirmBox("Reset ALL data to the original subjects and chapters? Everything you entered will be lost. Consider exporting a backup first.",()=>{S=seed();save()});break;
   case"export":{const bl=new Blob([JSON.stringify({app:"exam-study-tracker",version:1,exported:new Date().toISOString(),subjects:S.subjects,planner:S.planner},null,2)],{type:"application/json"}),u=URL.createObjectURL(bl),l=document.createElement("a");l.href=u;l.download="exam-tracker-backup-"+today()+".json";document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),500);break}
   case"import":$("#fi").click();break;
@@ -332,7 +356,7 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("change",e=>{
  const t=e.target,f=t.dataset.ch,x=t.dataset.x;if((!f&&!x)||t.closest("#mo"))return;
- const tr=t.closest("tr"),s=fS(t.closest("[data-sid]").dataset.sid),c=fC(s,tr.dataset.c);
+ const tr=t.closest("tr"),s=fS(t.closest("[data-sid]").dataset.sid),parent=tr.dataset.subC&&fC(s,tr.dataset.c),c=parent?fSubC(parent,tr.dataset.subC):fC(s,tr.dataset.c);
  if(x){c.x[x]=t.type==="checkbox"?t.checked:t.type==="text"||t.tagName==="TEXTAREA"?t.value:+t.value;save();render();return}
  if(t.type==="checkbox"){c[f]=t.checked;const p=f[0];c[p]=t.checked?2:(c[p]===2?1:c[p])}
  else{c[f]=+t.value;if(f!=="st"){c[f+"d"]=c[f]===2}}
@@ -354,7 +378,7 @@ $("#fi").addEventListener("change",e=>{
 let drag=null;
 let plannerDrag=null;
 const clr=()=>document.querySelectorAll("tr.ot,tr.ob,tr.dg").forEach(r=>r.classList.remove("ot","ob","dg"));
-const rowOf=e=>e.target.closest&&e.target.closest("tr[data-c]");
+const rowOf=e=>e.target.closest&&e.target.closest("tr[data-c]:not([data-sub-c])");
 document.addEventListener("mousedown",e=>{const r=rowOf(e);if(r)r.draggable=!e.target.closest("input[type=text],select,textarea")});
 document.addEventListener("dragstart",e=>{const task=e.target.closest&&e.target.closest(".planner-task");if(!task)return;const day=task.closest(".planner-day");plannerDrag={id:task.dataset.planItem,date:day.dataset.planDate};task.classList.add("dragging");e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",plannerDrag.id)});
 document.addEventListener("dragover",e=>{if(!plannerDrag)return;const day=e.target.closest&&e.target.closest(".planner-day");if(!day)return;e.preventDefault();e.dataTransfer.dropEffect="move";document.querySelectorAll(".planner-day.drop-target").forEach(x=>x.classList.remove("drop-target"));day.classList.add("drop-target")});
@@ -403,7 +427,7 @@ function requireSharedEditor(e){
  if(sharedUser)return true;
  e.preventDefault();e.stopImmediatePropagation();sharedText("Sign in with an allow-listed email to edit",true);$("#sharedEmail").focus();return false;
 }
-const writeActions=["addS","editS","addC","cols","addCol","delCol","tog","delS","delC","delPlan","togglePlanPriority","open","reset","import"];
+const writeActions=["addS","editS","addC","addSubC","cols","addCol","delCol","tog","delS","delC","delSubC","delPlan","togglePlanPriority","open","reset","import"];
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b&&writeActions.includes(b.dataset.a))requireSharedEditor(e)},true);
 document.addEventListener("change",e=>{if(e.target.dataset.ch||e.target.dataset.x||e.target.id==="msub")requireSharedEditor(e)},true);
 document.addEventListener("change",e=>{if(e.target.matches("[data-plan-done]"))requireSharedEditor(e)},true);
