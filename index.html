@@ -35,6 +35,9 @@ td{padding:7px 10px;border-top:1px solid var(--bd);vertical-align:middle}tr:hove
 td select{padding:3px 6px;font-size:13px}td input[type=checkbox]{width:16px;height:16px;accent-color:var(--gn)}
 tr[data-c]:not([data-sub-c]){cursor:grab}tr[data-c] input[type=text]{cursor:text}tr.subchapter-row{cursor:default}tr.dg{opacity:.4}tr.ot td{box-shadow:inset 0 2px var(--ac)}tr.ob td{box-shadow:inset 0 -2px var(--ac)}
 .cc{text-align:center}.lnk{background:none;border:0;padding:0;cursor:pointer;text-align:left;font-weight:550}.lnk:hover{color:var(--ac)}
+.chapter-toggle{display:inline-flex;align-items:center;gap:6px}
+.chapter-caret{display:inline-block;width:10px;color:var(--mu);font-size:11px;transition:transform .14s}
+.chapter-toggle[aria-expanded=true] .chapter-caret{transform:rotate(90deg)}
 .bd{display:inline-block;border-radius:99px;padding:1px 8px;font-size:11.5px;margin-left:4px;white-space:nowrap}
 .chapter-name-cell{min-width:190px}
 td select[data-ch=st]{min-width:120px}
@@ -42,11 +45,8 @@ td select[data-ch=st]{min-width:120px}
 .subchapter-summary{max-width:190px;margin-top:6px;color:var(--mu);font-size:11px}
 .subchapter-summary span{display:block;white-space:nowrap}
 .subchapter-summary .bar{height:4px;margin-top:4px}
-.subchapter-actions{display:flex;align-items:center;gap:10px;margin-top:6px}
-.subchapter-actions button{padding:0;border:0;background:none;font:inherit;font-size:11px;cursor:pointer}
-.subchapter-toggle{color:var(--tx)}
-.subchapter-add{color:var(--ac)}
-.subchapter-actions button:hover{text-decoration:underline}
+.subchapter-add{display:block;margin-top:6px;padding:0;border:0;background:none;color:var(--ac);font:inherit;font-size:11px;cursor:pointer}
+.subchapter-add:hover{text-decoration:underline}
 .subchapter-row td{background:var(--bg)}
 .subchapter-row td:first-child{padding-left:32px;border-left:2px solid var(--bd)}
 .hierarchy-tag{display:block;margin-bottom:2px;color:var(--mu);font-size:9px;font-weight:650;letter-spacing:.6px;text-transform:uppercase}
@@ -281,7 +281,7 @@ function xcell(k,c){const v=c.x[k.id];if(k.type==="checkbox")return`<input type=
 const fitNote=t=>{t.style.height="auto";t.style.height=t.scrollHeight+"px"};
 const thead=s=>"<tr><th>Chapter</th>"+vis(s).map(b=>`<th${CK.includes(b[0])?' class="cc"':""}>${b[1]}</th>`).join("")+s.cols.map(k=>`<th${k.type==="checkbox"?' class="cc"':""}>${esc(k.name)}</th>`).join("")+"<th>Actions</th></tr>";
 function dataCells(s,c,aggregate=false){return vis(s).map(b=>`<td${CK.includes(b[0])?' class="cc"':""}>${b[0]==="st"&&aggregate&&c.subchapters.length?`<div class="chapter-progress" aria-label="${Math.round(chapterProgress(c)*100)} percent complete"><div class="bar"><i style="width:${Math.round(chapterProgress(c)*100)}%"></i></div><span>${Math.round(chapterProgress(c)*100)}%</span></div>`:b[2](c)}</td>`).join("")+s.cols.map(k=>`<td${k.type==="checkbox"?' class="cc"':""}>${xcell(k,c)}</td>`).join("")}
-function row(s,c){const done=c.subchapters.filter(child=>child.st===2).length,total=c.subchapters.length;return`<tr data-s data-c="${c.id}"><td class="chapter-name-cell"><button class="lnk" data-a="open">${esc(c.name)}</button>${due(c)?'<span class="bd bw">revision due</span>':""}${c.desc?`<div class="chapter-description">${esc(c.desc)}</div>`:""}${total?`<div class="subchapter-summary"><span>${done} of ${total} subchapters · ${Math.round(chapterProgress(c)*100)}%</span><div class="bar"><i style="width:${Math.round(chapterProgress(c)*100)}%"></i></div></div>`:""}<div class="subchapter-actions">${total?`<button class="subchapter-toggle" type="button" data-a="toggleSubCs" aria-expanded="${c.subchaptersCollapsed?"false":"true"}">${c.subchaptersCollapsed?"▸":"▾"} ${c.subchaptersCollapsed?"Show":"Hide"} subchapters (${total})</button>`:""}<button class="subchapter-add" type="button" data-a="addSubC">+ Add subchapter</button></div></td>${dataCells(s,c,true)}<td class="ac"><button class="ic" data-a="open" title="Edit">✎</button><button class="ic" data-a="delC" title="Delete chapter">🗑</button></td></tr>`}
+function row(s,c){const done=c.subchapters.filter(child=>child.st===2).length,total=c.subchapters.length;return`<tr data-s data-c="${c.id}"><td class="chapter-name-cell"><button class="lnk chapter-toggle" data-a="${total?"toggleSubCs":"open"}"${total?` aria-expanded="${c.subchaptersCollapsed?"false":"true"}" title="${c.subchaptersCollapsed?"Show":"Hide"} ${total} subchapters"`:""}>${total?`<span class="chapter-caret" aria-hidden="true">▸</span>`:""}${esc(c.name)}</button>${due(c)?'<span class="bd bw">revision due</span>':""}${c.desc?`<div class="chapter-description">${esc(c.desc)}</div>`:""}${total?`<div class="subchapter-summary"><span>${done} of ${total} subchapters · ${Math.round(chapterProgress(c)*100)}%</span><div class="bar"><i style="width:${Math.round(chapterProgress(c)*100)}%"></i></div></div>`:""}<button class="subchapter-add" type="button" data-a="addSubC">+ Add subchapter</button></td>${dataCells(s,c,true)}<td class="ac"><button class="ic" data-a="open" title="Edit chapter" aria-label="Edit ${esc(c.name)}">✎</button><button class="ic" data-a="delC" title="Delete chapter" aria-label="Delete ${esc(c.name)}">🗑</button></td></tr>`}
 function subchapterRow(s,parent,c){return`<tr class="subchapter-row" data-s data-c="${parent.id}" data-sub-c="${c.id}"><td class="chapter-name-cell"><span class="hierarchy-tag">Subchapter</span><button class="lnk" data-a="open">${esc(c.name)}</button>${due(c)?'<span class="bd bw">revision due</span>':""}${c.desc?`<div class="chapter-description">${esc(c.desc)}</div>`:""}</td>${dataCells(s,c)}<td class="ac"><button class="ic" data-a="open" title="Edit subchapter">✎</button><button class="ic" data-a="delSubC" title="Delete subchapter">🗑</button></td></tr>`}
 let curS=null;function colMgr(s){curS=s;modal(`<h2>Columns · ${esc(s.name)}</h2><p style="color:var(--mu);margin:0">These columns apply only to this subject.</p><label class="fl">Built-in columns (show / hide)</label>${BC.map(([k,l])=>`<label class="ck"><input type="checkbox" data-hc="${k}"${s.hidden.includes(k)?"":" checked"}> ${l}</label>`).join("")}
 <label class="fl">Custom columns</label>${s.cols.length?s.cols.map(k=>`<div class="ck" style="justify-content:space-between"><span>${esc(k.name)} <span class="bd b1">${k.type}</span></span><button class="btn d" data-a="delCol" data-id="${k.id}">Delete</button></div>`).join(""):'<div style="color:var(--mu)">None yet</div>'}
