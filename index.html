@@ -199,17 +199,61 @@ td select,td input[type=text],.note-cell{border-radius:5px}
 .planner-task .ic[data-a=delPlan]:hover,.planner-task:focus-within .ic[data-a=delPlan]{opacity:.85}
 .planner-add input{min-height:34px;border-radius:5px}
 .planner-add button{min-width:34px;border-radius:5px;font-size:16px}
+.header-actions{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;width:100%}
+.header-status,.header-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.header-status{gap:6px 14px}
+.header-controls{margin-left:auto}
+.header-controls #sharedEmail{width:180px}
+.stats{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.st{min-width:0;padding:16px;border-radius:9px;background:var(--card);box-shadow:none}
+.st b{font-size:26px;letter-spacing:-.6px;font-variant-numeric:tabular-nums}
+.st span{font-size:12px}
+.dash{margin-bottom:18px}
+.dash>div{padding:18px 20px;border-radius:10px}
+.dash h3{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+#overallPct{color:var(--ac);font-size:14px;font-variant-numeric:tabular-nums}
+#sps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 28px;margin-top:10px}
+.sp{gap:12px;margin:0;padding:7px 0;border-bottom:1px solid var(--bd)}
+.sp:last-child,.sp:nth-last-child(2):nth-child(odd){border-bottom:0}
+.sp span:first-child{width:180px;font-size:12px}
+.tools{align-items:center;gap:9px;margin-bottom:18px}
+.tools input,.tools select{min-height:40px}
+.tools input{flex:1 1 280px}
+.tools select{flex:0 0 200px}
+.sub{margin-bottom:14px;border:1px solid var(--bd);border-radius:10px}
+.sh{gap:10px 12px;padding:14px 16px}
+.sh .t{font-size:15px;letter-spacing:-.15px}
+.sh .m{padding:3px 8px;border-radius:5px}
+.sh .pg{min-width:160px}
+.sh>.btn{font-size:12px}
+.tw{border-top:1px solid var(--bd)}
+th{padding:10px 12px;font-size:10.5px;letter-spacing:.55px}
+td{padding:9px 12px}
+tr:hover td{background:var(--blb)}
+.chapter-name-cell{min-width:210px}
+.chapter-toggle{gap:8px;font-size:13px;font-weight:600}
+.chapter-caret{width:12px;text-align:center}
+.subchapter-summary{max-width:180px;margin-top:8px;font-size:10.5px}
+.subchapter-summary .bar{margin-top:5px}
+.subchapter-add{margin-top:7px;font-size:11px}
+.subchapter-row td{background:var(--bg)}
+.subchapter-row:hover td{background:var(--blb)}
+.subchapter-row td:first-child{padding-left:38px;border-left:3px solid var(--ac)}
+.hierarchy-tag{width:max-content;margin-bottom:4px;padding:2px 6px;border-radius:4px;background:var(--blb);color:var(--ac);font-size:9px;letter-spacing:.5px}
+@media(max-width:1000px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.header-actions{align-items:flex-start;flex-direction:column}.header-controls{margin-left:0}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.sh{padding:12px}.sh .pg{margin-left:0;width:100%}.chapter-name-cell{min-width:190px}}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.st{padding:13px}.st b{font-size:23px}.dash>div{padding:15px}.dash h3{margin-bottom:10px}#sps{grid-template-columns:1fr;gap:0}.sp:nth-last-child(2):nth-child(odd){border-bottom:1px solid var(--bd)}.sp:last-child{border-bottom:0}.sp span:first-child{width:145px}.tools select{flex:1 1 150px}}
 @media(max-width:760px){.w{padding:16px 14px 40px}header{padding-bottom:12px}header h1{font-size:19px}.tabs{display:flex;width:100%}.tabs .btn{flex:1;padding:9px 4px}.planner-head{align-items:flex-start;flex-direction:column}.planner-nav{width:100%;justify-content:space-between}.planner-range{font-size:12px}.planner-days{min-width:940px}.swc{margin-top:16px;padding:32px 16px}.sh .pg{margin-left:0;width:100%}}
-@media(max-width:480px){header h1{font-size:18px}#sharedEmail{width:100%;flex:1 1 100%}#sharedState{font-size:11px}.tabs{margin-bottom:16px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.st{padding:11px}.st b{font-size:22px}.tools{align-items:stretch}.tools input{min-width:100%}.tools select{flex:1}.planner-nav{gap:5px}.planner-nav .btn{padding:7px 9px}.planner-range{font-size:11px}.swr .btn{min-width:0;flex:1}}
+@media(max-width:480px){header h1{font-size:18px}#sharedEmail{width:100%;flex:1 1 100%}#sharedState{font-size:11px}.header-controls .btn.d{margin-left:auto}.tabs{margin-bottom:16px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.st{padding:11px}.st b{font-size:22px}.tools{align-items:stretch}.tools input{min-width:100%}.tools select{flex:1}.planner-nav{gap:5px}.planner-nav .btn{padding:7px 9px}.planner-range{font-size:11px}.swr .btn{min-width:0;flex:1}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style></head><body><div class="w">
-<header><h1> Exam Study Tracker</h1><span id="sv"></span>
-<span id="sharedState">Connecting to shared tracker…</span><input id="sharedEmail" type="email" autocomplete="email" placeholder="Editor email"><button class="btn" id="sharedLogin">Email sign-in</button><button class="btn" id="sharedLogout" hidden>Sign out</button><button class="btn" id="sharedReload" hidden>Reload shared</button>
-<button class="btn" data-a="theme"> Theme</button><button class="btn" data-a="export">Export</button><button class="btn" data-a="import">Import</button><button class="btn d" data-a="reset">Reset</button><input type="file" id="fi" accept=".json,application/json" hidden></header>
+<header><h1> Exam Study Tracker</h1><div class="header-actions"><div class="header-status"><span id="sv"></span><span id="sharedState">Connecting to shared tracker…</span></div>
+<div class="header-controls"><input id="sharedEmail" type="email" autocomplete="email" placeholder="Editor email"><button class="btn" id="sharedLogin">Email sign-in</button><button class="btn" id="sharedLogout" hidden>Sign out</button><button class="btn" id="sharedReload" hidden>Reload shared</button>
+<button class="btn" data-a="theme"> Theme</button><button class="btn" data-a="export">Export</button><button class="btn" data-a="import">Import</button><button class="btn d" data-a="reset">Reset</button></div></div><input type="file" id="fi" accept=".json,application/json" hidden></header>
 <div class="tabs"><button class="btn on" data-tab="T"> Tracker</button><button class="btn" data-tab="S"> Stopwatch</button><button class="btn" data-tab="P"> Planner</button></div>
 <div id="pgT" class="page-panel"><div id="warn">⚠ Browser storage is unavailable here, so changes are NOT persisted. Use Export regularly.</div>
 <div class="stats" id="stats"></div>
-<div class="dash"><div class="card"><h3>Overall progress</h3><div class="bar" style="height:14px"><i id="ob"></i></div><div id="sps" style="margin-top:10px"></div></div></div>
+<div class="dash"><div class="card"><h3>Overall progress <span id="overallPct">0%</span></h3><div class="bar" style="height:12px"><i id="ob"></i></div><div id="sps"></div></div></div>
 <div class="tools"><input id="q" type="search" placeholder="Search subjects or chapters…"><select id="f"><option value="all">All Chapters</option><option value="0">Not Started</option><option value="1">In Progress</option><option value="2">Completed</option><option value="nn">Notes Not Completed</option><option value="ne">Exercises Not Completed</option><option value="rp">Revision Pending</option></select><button class="btn p" data-a="addS">+ Add Subject</button></div>
 <div id="subs"></div></div>
 <div id="pgS" class="page-panel" hidden><div class="card swc"><div id="swt">00:00:00</div><div id="sws">Klaar om te starten</div>
@@ -255,6 +299,7 @@ function dash(){
  const all=S.subjects.flatMap(s=>s.chapters.map(c=>({s,c}))),T=all.length,p=T?Math.round(all.reduce((total,x)=>total+chapterProgress(x.c),0)/T*100):0;
  const cnt=k=>all.filter(({c})=>{const progress=chapterProgress(c),inProgress=c.subchapters.length?c.subchapters.some(child=>child.st===1):c.st===1;return k===2?progress===1:k===1?(progress>0&&progress<1)||inProgress:progress===0&&!inProgress}).length;
  $("#stats").innerHTML=[["Total Subjects",S.subjects.length],["Total Chapters",T],["Completed",cnt(2)],["In Progress",cnt(1)],["Not Started",cnt(0)],["Completion",p+"%"]].map(([l,v])=>`<div class="card st"><b>${v}</b><span>${l}</span></div>`).join("");
+ $("#overallPct").textContent=p+"%";
  $("#ob").style.width=p+"%";
  $("#sps").innerHTML=S.subjects.map(s=>`<div class="sp"><span>${esc(s.name)}</span><div class="bar"><i style="width:${pct(s)}%"></i></div><em>${pct(s)}%</em></div>`).join("")||'<div class="empty">No subjects yet</div>';
 }
