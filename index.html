@@ -150,6 +150,11 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ac);box-
 .sh .t{font-size:15px}
 .sh .m{padding:2px 7px;border-radius:4px;background:var(--bg);font-size:12px}
 .sh .pg b{font-variant-numeric:tabular-nums}
+.subject-grip{color:var(--mu);cursor:grab;user-select:none;touch-action:none}.subject-grip:active{cursor:grabbing}
+.subject-order{font-size:15px}.subject-order:disabled{opacity:.35;cursor:default}
+.sub.subject-dragging{opacity:.55}
+.sub.subject-drop-before{box-shadow:inset 0 3px var(--ac)}
+.sub.subject-drop-after{box-shadow:inset 0 -3px var(--ac)}
 .tw{border-color:var(--bd)}
 table{min-width:880px}
 th{position:sticky;top:0;z-index:1;background:var(--bg);padding:9px 10px}
@@ -225,7 +230,8 @@ td select,td input[type=text],.note-cell{border-radius:5px}
 .sh .t{font-size:15px;letter-spacing:-.15px}
 .sh .m{padding:3px 8px;border-radius:5px}
 .sh .pg{min-width:160px}
-.sh>.btn{font-size:12px}
+.sh-controls{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
+.sh-controls>.btn{font-size:12px}
 .tw{border-top:1px solid var(--bd)}
 th{padding:10px 12px;font-size:10.5px;letter-spacing:.55px}
 td{padding:9px 12px}
@@ -244,7 +250,7 @@ tr:hover td{background:var(--blb)}
 @media(max-width:760px){.header-actions{align-items:flex-start;flex-direction:column}.header-controls{margin-left:0}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.sh{padding:12px}.sh .pg{margin-left:0;width:100%}.chapter-name-cell{min-width:190px}}
 @media(max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.st{padding:13px}.st b{font-size:23px}.dash>div{padding:15px}.dash h3{margin-bottom:10px}#sps{grid-template-columns:1fr;gap:0}.sp:nth-last-child(2):nth-child(odd){border-bottom:1px solid var(--bd)}.sp:last-child{border-bottom:0}.sp span:first-child{width:145px}.tools select{flex:1 1 150px}}
 @media(max-width:760px){.w{padding:16px 14px 40px}header{padding-bottom:12px}header h1{font-size:19px}.tabs{display:flex;width:100%}.tabs .btn{flex:1;padding:9px 4px}.planner-head{align-items:flex-start;flex-direction:column}.planner-nav{width:100%;justify-content:space-between}.planner-range{font-size:12px}.planner-days{min-width:940px}.swc{margin-top:16px;padding:32px 16px}.sh .pg{margin-left:0;width:100%}}
-@media(max-width:480px){header h1{font-size:18px}#sharedEmail{width:100%;flex:1 1 100%}#sharedState{font-size:11px}.header-controls .btn.d{margin-left:auto}.tabs{margin-bottom:16px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.st{padding:11px}.st b{font-size:22px}.tools{align-items:stretch}.tools input{min-width:100%}.tools select{flex:1}.planner-nav{gap:5px}.planner-nav .btn{padding:7px 9px}.planner-range{font-size:11px}.swr .btn{min-width:0;flex:1}}
+@media(max-width:480px){header h1{font-size:18px}#sharedEmail{width:100%;flex:1 1 100%}#sharedState{font-size:11px}.header-controls .btn.d{margin-left:auto}.tabs{margin-bottom:16px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.st{padding:11px}.st b{font-size:22px}.tools{align-items:stretch}.tools input{min-width:100%}.tools select{flex:1}.planner-nav{gap:5px}.planner-nav .btn{padding:7px 9px}.planner-range{font-size:11px}.swr .btn{min-width:0;flex:1}.sh-controls{gap:4px}.sh-controls .btn{padding:6px 8px;font-size:11px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style></head><body><div class="w">
 <header><h1> Exam Study Tracker</h1><div class="header-actions"><div class="header-status"><span id="sv"></span><span id="sharedState">Connecting to shared tracker…</span></div>
@@ -339,9 +345,10 @@ function render(){
  for(const s of S.subjects){
   const cs=s.chapters.filter(c=>match(c,s,q,f)||c.subchapters.some(child=>match(child,s,q,f)));if(filt&&!cs.length)continue;
   const d=days(s),ex=s.exam?`<span class="bd ${d!==null&&d<0?"b2":d<=14?"b0":d<=30?"bw":"b1"}">📅 ${d<0?"exam passed":d===0?"exam today":d+" day"+(d===1?"":"s")+" left"}</span>`:"";
-  h+=`<section class="card sub" data-sid="${s.id}"><div class="sh" data-a="tog"><span class="t" data-a="tog">${s.collapsed&&!filt?"▸":"▾"} ${esc(s.name)}</span><span class="m">${s.chapters.length} chapter${s.chapters.length===1?"":"s"}</span>${ex}
+  const subjectIndex=S.subjects.indexOf(s);
+  h+=`<section class="card sub" data-sid="${s.id}"><div class="sh" data-a="tog"><span class="subject-grip" draggable="true" title="Drag to reorder" aria-hidden="true">⠿</span><span class="t" data-a="tog">${s.collapsed&&!filt?"▸":"▾"} ${esc(s.name)}</span><span class="m">${s.chapters.length} chapter${s.chapters.length===1?"":"s"}</span>${ex}
   <div class="pg"><div class="bar"><i style="width:${pct(s)}%"></i></div><b>${pct(s)}%</b></div>
-  <button class="btn" data-a="addC">+ Add Chapter</button><button class="btn" data-a="cols">⊞ Columns</button><button class="ic" data-a="editS" title="Edit subject">✎</button><button class="ic" data-a="delS" title="Delete subject">🗑</button></div>`;
+  <div class="sh-controls"><button class="btn" data-a="addC">+ Add Chapter</button><button class="btn" data-a="cols">⊞ Columns</button><button class="ic subject-order" data-a="moveS" data-dir="-1" aria-label="Move ${esc(s.name)} up" title="Move up"${subjectIndex===0?" disabled":""}>↑</button><button class="ic subject-order" data-a="moveS" data-dir="1" aria-label="Move ${esc(s.name)} down" title="Move down"${subjectIndex===S.subjects.length-1?" disabled":""}>↓</button><button class="ic" data-a="editS" title="Edit subject">✎</button><button class="ic" data-a="delS" title="Delete subject">🗑</button></div></div>`;
   if(!s.collapsed||filt)h+=cs.length?`<div class="tw"><table><thead>${thead(s)}</thead><tbody>${cs.map(c=>row(s,c)+(!c.subchaptersCollapsed||filt?c.subchapters.filter(child=>!filt||match(child,s,q,f)).map(child=>subchapterRow(s,c,child)).join(""):"")).join("")}</tbody></table></div>`:'<div class="empty">No chapters yet. Click “+ Add Chapter”.</div>';
   h+="</section>";
  }
@@ -387,6 +394,7 @@ document.addEventListener("click",e=>{
   case"cols":colMgr(s);break;
   case"addCol":{const n=$("#cn").value.trim();if(!n){$("#cn").focus();break}curS.cols.push({id:uid(),name:n,type:$("#ct").value});save();colMgr(curS);break}
   case"delCol":{const cs=curS,k=cs.cols.find(x=>x.id===b.dataset.id);confirmBox(`Delete column “${k.name}” from ${cs.name} and all data entered in it?`,()=>{cs.cols=cs.cols.filter(x=>x!==k);cs.chapters.forEach(c=>{delete c.x[k.id];c.subchapters.forEach(child=>delete child.x[k.id])});save();setTimeout(()=>colMgr(cs),0)});break}
+  case"moveS":{const i=S.subjects.indexOf(s),j=i+Number(b.dataset.dir);if(j>=0&&j<S.subjects.length){S.subjects.splice(i,1);S.subjects.splice(j,0,s);save();render()}break}
   case"addS":subjForm();break;case"editS":subjForm(s);break;case"addC":chapForm(s);break;case"addSubC":subchapForm(c);break;case"toggleSubCs":c.subchaptersCollapsed=!c.subchaptersCollapsed;save();render();break;
   case"tog":s.collapsed=!s.collapsed;save();render();break;
   case"delS":confirmBox(`Delete subject “${s.name}” and all ${s.chapters.length} of its chapters? This cannot be undone.`,()=>{S.subjects=S.subjects.filter(x=>x!==s);save()});break;
@@ -423,7 +431,7 @@ $("#fi").addEventListener("change",e=>{
   confirmBox(`Replace all current data with this backup (${d.subjects.length} subjects, ${n} chapters)?`,()=>{S=norm(d);save()})};
  r.onerror=()=>modal('<h2>Import failed</h2><p>Could not read the file.</p><div class="ft"><button class="btn p" data-a="x">OK</button></div>');r.readAsText(file)});
 /* drag & drop reordering (whole row) */
-let drag=null;
+let drag=null,subjectDrag=null;
 let plannerDrag=null;
 const clr=()=>document.querySelectorAll("tr.ot,tr.ob,tr.dg").forEach(r=>r.classList.remove("ot","ob","dg"));
 const rowOf=e=>e.target.closest&&e.target.closest("tr[data-c]:not([data-sub-c])");
@@ -432,6 +440,10 @@ document.addEventListener("dragstart",e=>{const task=e.target.closest&&e.target.
 document.addEventListener("dragover",e=>{if(!plannerDrag)return;const day=e.target.closest&&e.target.closest(".planner-day");if(!day)return;e.preventDefault();e.dataTransfer.dropEffect="move";document.querySelectorAll(".planner-day.drop-target").forEach(x=>x.classList.remove("drop-target"));day.classList.add("drop-target")});
 document.addEventListener("drop",e=>{if(!plannerDrag)return;const target=e.target.closest&&e.target.closest(".planner-day");if(!target)return;e.preventDefault();const task=(S.planner[plannerDrag.date]||[]).find(item=>item.id===plannerDrag.id),toDate=target.dataset.planDate;if(task&&toDate!==plannerDrag.date){S.planner[plannerDrag.date]=S.planner[plannerDrag.date].filter(item=>item.id!==plannerDrag.id);(S.planner[toDate]||(S.planner[toDate]=[])).push(task);save()}plannerDrag=null;renderPlanner()});
 document.addEventListener("dragend",()=>{plannerDrag=null;document.querySelectorAll(".planner-task.dragging,.planner-day.drop-target").forEach(x=>x.classList.remove("dragging","drop-target"))});
+document.addEventListener("dragstart",e=>{const grip=e.target.closest&&e.target.closest(".subject-grip");if(!grip)return;const section=grip.closest(".sub[data-sid]");if(!section)return;subjectDrag={id:section.dataset.sid};section.classList.add("subject-dragging");e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",subjectDrag.id)});
+document.addEventListener("dragover",e=>{if(!subjectDrag)return;const section=e.target.closest&&e.target.closest(".sub[data-sid]");if(!section)return;e.preventDefault();e.dataTransfer.dropEffect="move";document.querySelectorAll(".sub.subject-drop-before,.sub.subject-drop-after").forEach(x=>x.classList.remove("subject-drop-before","subject-drop-after"));if(section.dataset.sid===subjectDrag.id)return;section.classList.add(e.clientY<section.getBoundingClientRect().top+section.offsetHeight/2?"subject-drop-before":"subject-drop-after")});
+document.addEventListener("drop",e=>{if(!subjectDrag)return;const target=e.target.closest&&e.target.closest(".sub[data-sid]");if(!target)return;e.preventDefault();const from=S.subjects.findIndex(s=>s.id===subjectDrag.id),id=target.dataset.sid,below=e.clientY>=target.getBoundingClientRect().top+target.offsetHeight/2;if(from<0||S.subjects[from].id===id){subjectDrag=null;document.querySelectorAll(".sub.subject-dragging,.sub.subject-drop-before,.sub.subject-drop-after").forEach(x=>x.classList.remove("subject-dragging","subject-drop-before","subject-drop-after"));return}const [subject]=S.subjects.splice(from,1),to=S.subjects.findIndex(s=>s.id===id);S.subjects.splice(to+(below?1:0),0,subject);subjectDrag=null;save();render()});
+document.addEventListener("dragend",()=>{subjectDrag=null;document.querySelectorAll(".sub.subject-dragging,.sub.subject-drop-before,.sub.subject-drop-after").forEach(x=>x.classList.remove("subject-dragging","subject-drop-before","subject-drop-after"))});
 document.addEventListener("dragstart",e=>{const r=rowOf(e);if(!r){return}drag={sid:r.closest("[data-sid]").dataset.sid,cid:r.dataset.c};e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",drag.cid);r.classList.add("dg")});
 document.addEventListener("dragover",e=>{if(!drag)return;const r=rowOf(e);if(!r||r.closest("[data-sid]").dataset.sid!==drag.sid)return;e.preventDefault();e.dataTransfer.dropEffect="move";document.querySelectorAll("tr.ot,tr.ob").forEach(x=>x.classList.remove("ot","ob"));if(r.dataset.c===drag.cid)return;const b=r.getBoundingClientRect();r.classList.add(e.clientY<b.top+b.height/2?"ot":"ob")});
 document.addEventListener("drop",e=>{if(!drag)return;const r=rowOf(e);if(!r||r.closest("[data-sid]").dataset.sid!==drag.sid)return;e.preventDefault();
@@ -475,14 +487,15 @@ function requireSharedEditor(e){
  if(sharedUser)return true;
  e.preventDefault();e.stopImmediatePropagation();sharedText("Sign in with an allow-listed email to edit",true);$("#sharedEmail").focus();return false;
 }
-const writeActions=["addS","editS","addC","addSubC","toggleSubCs","cols","addCol","delCol","tog","delS","delC","delSubC","delPlan","togglePlanPriority","open","reset","import"];
+const writeActions=["addS","editS","moveS","addC","addSubC","toggleSubCs","cols","addCol","delCol","tog","delS","delC","delSubC","delPlan","togglePlanPriority","open","reset","import"];
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b&&writeActions.includes(b.dataset.a))requireSharedEditor(e)},true);
 document.addEventListener("change",e=>{if(e.target.dataset.ch||e.target.dataset.x||e.target.id==="msub")requireSharedEditor(e)},true);
 document.addEventListener("change",e=>{if(e.target.matches("[data-plan-done]"))requireSharedEditor(e)},true);
 document.addEventListener("input",e=>{if(e.target.dataset.f)requireSharedEditor(e)},true);
-document.addEventListener("dragstart",e=>{if(e.target.closest("tr[data-c]"))requireSharedEditor(e)},true);
-document.addEventListener("dragstart",e=>{if(e.target.closest(".planner-task"))requireSharedEditor(e)},true);
-document.addEventListener("drop",e=>{if(e.target.closest(".planner-day"))requireSharedEditor(e)},true);
+document.addEventListener("dragstart",e=>{if(e.target.closest&&e.target.closest("tr[data-c]"))requireSharedEditor(e)},true);
+document.addEventListener("dragstart",e=>{if(e.target.closest&&e.target.closest(".subject-grip"))requireSharedEditor(e)},true);
+document.addEventListener("dragstart",e=>{if(e.target.closest&&e.target.closest(".planner-task"))requireSharedEditor(e)},true);
+document.addEventListener("drop",e=>{if(e.target.closest&&e.target.closest(".planner-day"))requireSharedEditor(e)},true);
 document.addEventListener("submit",e=>{if(e.target.matches(".planner-add"))requireSharedEditor(e)},true);
 $("#sharedLogin").addEventListener("click",async()=>{
  if(!sharedClient){sharedText("Supabase is not configured",true);return}
